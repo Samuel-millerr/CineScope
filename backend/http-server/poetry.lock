@@ -72,7 +72,10 @@ files = [
 ]
 
 [package.dependencies]
-cffi = {version = ">=2.0.0b1", markers = "python_version >= \"3.14\""}
+cffi = [
+    {version = ">=1.0.1", markers = "python_version < \"3.14\""},
+    {version = ">=2.0.0b1", markers = "python_version >= \"3.14\""},
+]
 
 [[package]]
 name = "certifi"
@@ -1099,5 +1102,5 @@ zstd = ["backports-zstd (>=1.0.0) ; python_version < \"3.14\""]
 
 [metadata]
 lock-version = "2.1"
-python-versions = ">=3.14,<4.0"
-content-hash = "c90976901985ebd21e8ed378784330f3c47ab813018873bc979d2c218fb90226"
+python-versions = ">=3.13,<4.0"
+content-hash = "09429e8aa510976ebd3090d84dffdb9e69e98b347e6a57367d30b8bb3eca1b18"

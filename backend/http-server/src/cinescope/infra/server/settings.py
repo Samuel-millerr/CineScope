@@ -12,7 +12,7 @@ class Settings:
     PORT = 8000
     BASE_SERVER = f"http://{HOST}:{PORT}/api/"
 
-    DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite:///cinescope:")
+    DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite:///cinescope")
 
     server = BaseHandler
 
