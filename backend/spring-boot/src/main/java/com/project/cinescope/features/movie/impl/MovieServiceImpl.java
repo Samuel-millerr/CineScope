@@ -49,7 +49,7 @@ public class MovieServiceImpl implements MovieService {
     public MovieResponseDTO post(MovieCreateRequestDTO requestDto) {
         String movieTitle = requestDto.title();
 
-        if (movieRepository.existsByTitle(movieTitle)) {
+        if (movieRepository.existsByTitleIgnoreCaseAndActiveTrue(movieTitle)) {
             throw new DefaultException(
                     HttpStatus.CONFLICT,
                     ErrorEnum.DUPLICATE.formatDetailedTemplate("Movie", "title", movieTitle)

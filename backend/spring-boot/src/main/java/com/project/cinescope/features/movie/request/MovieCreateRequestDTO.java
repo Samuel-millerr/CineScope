@@ -5,9 +5,9 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 public record MovieCreateRequestDTO(
-        @NotBlank(message = "O filme não pode ser cadastrado sem nome") String title,
-        @NotNull(message = "O filme necessita de uma duração em minutos para ser cadastrado") Integer duration,
-        @NotNull(message = "O filme precisa ser cadastrado com uma data de publicação") Integer publicationYear,
+        @NotBlank(message = "Movie title cannot be blank") String title,
+        @NotNull(message = "Movie duration cannot be null") Integer duration,
+        @NotNull(message = "Movie publication year cannot be null") Integer publicationYear,
         String synopsis,
         String poster
 ) {

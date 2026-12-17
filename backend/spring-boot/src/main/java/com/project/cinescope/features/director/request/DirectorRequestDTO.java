@@ -4,7 +4,7 @@ import com.project.cinescope.features.director.Director;
 import jakarta.validation.constraints.NotBlank;
 
 public record DirectorRequestDTO(
-        @NotBlank String name
+        @NotBlank(message = "Director name cannot be blank") String name
 ) {
     @Deprecated
     public static Director toEntity(DirectorRequestDTO directorRequestDto) {

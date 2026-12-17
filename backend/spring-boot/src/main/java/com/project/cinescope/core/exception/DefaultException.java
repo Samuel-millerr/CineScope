@@ -5,8 +5,7 @@ import lombok.Setter;
 import org.springframework.http.HttpStatus;
 
 @Getter
-@Setter
-public class DefaultException extends RuntimeException{
+public class DefaultException extends RuntimeException {
 
     private final HttpStatus status;
 
@@ -15,7 +14,4 @@ public class DefaultException extends RuntimeException{
         this.status = status;
     }
 
-    public HttpStatus getStatus() {
-        return null;
-    }
 }
