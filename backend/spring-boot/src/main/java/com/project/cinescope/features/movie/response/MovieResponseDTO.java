@@ -6,7 +6,7 @@ import com.project.cinescope.features.movie.Movie;
 
 import java.util.List;
 
-public record MovieResponseDto(
+public record MovieResponseDTO(
         Integer id,
         String title,
         Integer duration,
@@ -16,8 +16,9 @@ public record MovieResponseDto(
         List<ActorResponseDTO> actors,
         List<DirectorResponseDTO> directors
 ) {
-    public static MovieResponseDto toResponseDto(Movie movie) {
-        return new MovieResponseDto(
+    @Deprecated
+    public static MovieResponseDTO toResponseDto(Movie movie) {
+        return new MovieResponseDTO(
                 movie.getId(),
                 movie.getTitle(),
                 movie.getDuration(),

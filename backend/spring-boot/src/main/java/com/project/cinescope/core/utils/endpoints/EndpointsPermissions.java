@@ -22,7 +22,8 @@ public enum EndpointsPermissions {
     GENRES_HEALTH(HttpMethod.GET, ApiEndpoints.Genres.HEALTH, Access.ADMIN),
 
     MOVIES_CREATE(HttpMethod.POST, ApiEndpoints.Movies.BASE, Access.ADMIN),
-    MOVIES_LIST(HttpMethod.GET, ApiEndpoints.Movies.BASE, Access.PUBLIC), // Permitira a visualização dos filmes na tela inicial sem a necessidade de login
+    /** Allow the view of all users in main page of system */
+    MOVIES_LIST(HttpMethod.GET, ApiEndpoints.Movies.BASE, Access.PUBLIC),
     MOVIES_UPDATE(HttpMethod.PATCH, ApiEndpoints.Movies.BY_ID, Access.ADMIN),
     MOVIES_DELETE(HttpMethod.DELETE, ApiEndpoints.Movies.BY_ID, Access.ADMIN),
     MOVIES_HEALTH(HttpMethod.GET, ApiEndpoints.Movies.HEALTH, Access.ADMIN),

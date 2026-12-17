@@ -1,11 +1,12 @@
 package com.project.cinescope.features.movie.impl;
 
 import com.project.cinescope.features.movie.Movie;
+import com.project.cinescope.features.movie.MovieMapper;
 import com.project.cinescope.features.movie.MovieRepository;
 import com.project.cinescope.features.movie.MovieService;
-import com.project.cinescope.features.movie.request.MovieCreateRequestDto;
-import com.project.cinescope.features.movie.request.MovieUpdateRequestDto;
-import com.project.cinescope.features.movie.response.MovieResponseDto;
+import com.project.cinescope.features.movie.request.MovieCreateRequestDTO;
+import com.project.cinescope.features.movie.request.MovieUpdateRequestDTO;
+import com.project.cinescope.features.movie.response.MovieResponseDTO;
 import com.project.cinescope.core.exception.DefaultException;
 import com.project.cinescope.core.utils.message.ErrorEnum;
 import org.springframework.http.HttpStatus;
@@ -23,26 +24,29 @@ import java.util.List;
 public class MovieServiceImpl implements MovieService {
     private final MovieRepository movieRepository;
 
-    public MovieServiceImpl(MovieRepository movieRepository) {
+    private final MovieMapper movieMapper;
+
+    public MovieServiceImpl(MovieRepository movieRepository, MovieMapper movieMapper) {
         this.movieRepository = movieRepository;
+        this.movieMapper = movieMapper;
     }
 
     @Override
-    public List<MovieResponseDto> getAll() {
+    public List<MovieResponseDTO> getAll() {
         List<Movie> movieList = movieRepository.findAll();
         return movieList.stream()
-                .map(MovieResponseDto::toResponseDto)
+                .map(movieMapper::toResponse)
                 .toList();
     }
 
     @Override
-    public MovieResponseDto getById(Integer id) {
+    public MovieResponseDTO getById(Integer id) {
         Movie movie = findMovieById(id);
-        return MovieResponseDto.toResponseDto(movie);
+        return movieMapper.toResponse(movie);
     }
 
     @Override
-    public MovieResponseDto post(MovieCreateRequestDto requestDto) {
+    public MovieResponseDTO post(MovieCreateRequestDTO requestDto) {
         String movieTitle = requestDto.title();
 
         if (movieRepository.existsByTitle(movieTitle)) {
@@ -52,38 +56,20 @@ public class MovieServiceImpl implements MovieService {
             );
         }
 
-        Movie movie = MovieCreateRequestDto.toEntity(requestDto);
+        Movie movie = movieMapper.toEntity(requestDto);
         Movie createdMovie = movieRepository.save(movie);
 
-        return MovieResponseDto.toResponseDto(createdMovie);
+        return movieMapper.toResponse(createdMovie);
     }
 
     @Override
-    public MovieResponseDto patch(Integer id, MovieUpdateRequestDto requestDto) {
+    public MovieResponseDTO patch(Integer id, MovieUpdateRequestDTO requestDto) {
         Movie movie = findMovieById(id);
 
-        try {
-            Field[] fields = requestDto.getClass().getDeclaredFields();
-            PropertyDescriptor[] propertyDescriptors = Introspector.getBeanInfo(movie.getClass()).getPropertyDescriptors();
-            for (Field field : fields) {
-                field.setAccessible(true);
-
-                if (field.get(requestDto) != null) {
-                    for (PropertyDescriptor pd : propertyDescriptors) {
-                        if (field.getName().equals(pd.getName())) {
-                            Method setter = pd.getWriteMethod();
-                            setter.invoke(movie, field.get(requestDto));
-                        }
-                    }
-                }
-            }
-        } catch (IllegalAccessException | IntrospectionException | InvocationTargetException e) {
-            System.out.println(e);
-        }
+        movieMapper.updateEntity(requestDto, movie);
 
         Movie updatedMovie = movieRepository.save(movie);
-
-        return MovieResponseDto.toResponseDto(updatedMovie);
+        return movieMapper.toResponse(updatedMovie);
     }
 
     @Override
@@ -104,4 +90,5 @@ public class MovieServiceImpl implements MovieService {
 
 
     }
+
 }

@@ -1,6 +1,6 @@
 package com.project.cinescope.features.review.response;
 
-import com.project.cinescope.features.movie.response.MovieResponseDto;
+import com.project.cinescope.features.movie.response.MovieResponseDTO;
 import com.project.cinescope.features.review.Review;
 import com.project.cinescope.features.user.response.UserResponseDto;
 
@@ -9,7 +9,7 @@ import java.time.LocalDate;
 public record ReviewResponseDto(
         Integer id,
         UserResponseDto user,
-        MovieResponseDto movie,
+        MovieResponseDTO movie,
         String reviewText,
         Double reviewRating,
         LocalDate reviewDate
@@ -18,7 +18,7 @@ public record ReviewResponseDto(
         return new ReviewResponseDto(
                 review.getId(),
                 UserResponseDto.toResponseDto(review.getUser()),
-                MovieResponseDto.toResponseDto(review.getMovie()),
+                MovieResponseDTO.toResponseDto(review.getMovie()),
                 review.getReviewText(),
                 review.getReviewRating(),
                 review.getReviewDate()

@@ -4,14 +4,15 @@ import com.project.cinescope.features.movie.Movie;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
-public record MovieCreateRequestDto(
+public record MovieCreateRequestDTO(
         @NotBlank(message = "O filme não pode ser cadastrado sem nome") String title,
         @NotNull(message = "O filme necessita de uma duração em minutos para ser cadastrado") Integer duration,
         @NotNull(message = "O filme precisa ser cadastrado com uma data de publicação") Integer publicationYear,
         String synopsis,
         String poster
 ) {
-    public static Movie toEntity(MovieCreateRequestDto movieRequestDto) {
+    @Deprecated
+    public static Movie toEntity(MovieCreateRequestDTO movieRequestDto) {
         Movie movie = new Movie();
         movie.setTitle(movieRequestDto.title());
         movie.setDuration(movieRequestDto.duration());

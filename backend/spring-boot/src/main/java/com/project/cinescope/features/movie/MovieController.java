@@ -1,8 +1,8 @@
 package com.project.cinescope.features.movie;
 
-import com.project.cinescope.features.movie.request.MovieCreateRequestDto;
-import com.project.cinescope.features.movie.request.MovieUpdateRequestDto;
-import com.project.cinescope.features.movie.response.MovieResponseDto;
+import com.project.cinescope.features.movie.request.MovieCreateRequestDTO;
+import com.project.cinescope.features.movie.request.MovieUpdateRequestDTO;
+import com.project.cinescope.features.movie.response.MovieResponseDTO;
 import com.project.cinescope.core.utils.endpoints.ApiEndpoints;
 import com.project.cinescope.core.health.HealthCheckService;
 import com.project.cinescope.core.health.response.HealthCheckResponseDto;
@@ -33,24 +33,24 @@ public class MovieController {
     }
 
     @GetMapping
-    public ResponseEntity<List<MovieResponseDto>> getAll() {
-        List<MovieResponseDto> responseDtoList = movieService.getAll();
+    public ResponseEntity<List<MovieResponseDTO>> getAll() {
+        List<MovieResponseDTO> responseDtoList = movieService.getAll();
         return ResponseEntity.status(HttpStatus.OK).body(responseDtoList);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<MovieResponseDto> getById(
+    public ResponseEntity<MovieResponseDTO> getById(
             @PathVariable Integer id
     ) {
-        MovieResponseDto responseDto = movieService.getById(id);
+        MovieResponseDTO responseDto = movieService.getById(id);
         return ResponseEntity.status(HttpStatus.OK).body(responseDto);
     }
 
     @PostMapping
-    public ResponseEntity<MovieResponseDto> post(
-            @RequestBody @Valid MovieCreateRequestDto requestDto
+    public ResponseEntity<MovieResponseDTO> post(
+            @RequestBody @Valid MovieCreateRequestDTO requestDto
     ) {
-        MovieResponseDto responseDto = movieService.post(requestDto);
+        MovieResponseDTO responseDto = movieService.post(requestDto);
 
         URI uri = ServletUriComponentsBuilder
                 .fromCurrentRequest()
@@ -63,11 +63,11 @@ public class MovieController {
 
     @SneakyThrows
     @PatchMapping("/{id}")
-    public ResponseEntity<MovieResponseDto> patch(
+    public ResponseEntity<MovieResponseDTO> patch(
             @PathVariable Integer id,
-            @RequestBody @Valid MovieUpdateRequestDto requestDto
+            @RequestBody @Valid MovieUpdateRequestDTO requestDto
     ) {
-        MovieResponseDto movieResponseDto = movieService.patch(id, requestDto);
+        MovieResponseDTO movieResponseDto = movieService.patch(id, requestDto);
         return ResponseEntity.status(HttpStatus.OK).body(movieResponseDto);
     }
 

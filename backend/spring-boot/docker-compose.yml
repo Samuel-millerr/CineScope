@@ -10,7 +10,7 @@ services:
       POSTGRES_PASSWORD: root
 
     ports:
-      - "5432:5432"
+      - "5434:5432"
 
     volumes:
       - postgres_data:/var/lib/postgresql/data
@@ -28,7 +28,7 @@ services:
     container_name: cinescope-app
     restart: unless-stopped
     env_file:
-      - .env
+      - ${ENV_FILE:-.env}
     ports:
       - "${SERVER_PORT:-8000}:8000"
     depends_on:

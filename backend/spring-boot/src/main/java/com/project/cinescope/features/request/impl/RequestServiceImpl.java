@@ -4,8 +4,8 @@ import com.project.cinescope.features.auth.service.AuthenticatedUserService;
 import com.project.cinescope.features.movie.Movie;
 import com.project.cinescope.features.movie.MovieRepository;
 import com.project.cinescope.features.movie.MovieService;
-import com.project.cinescope.features.movie.request.MovieCreateRequestDto;
-import com.project.cinescope.features.movie.request.MovieUpdateRequestDto;
+import com.project.cinescope.features.movie.request.MovieCreateRequestDTO;
+import com.project.cinescope.features.movie.request.MovieUpdateRequestDTO;
 import com.project.cinescope.features.request.Request;
 import com.project.cinescope.features.request.RequestRepository;
 import com.project.cinescope.features.request.RequestService;
@@ -103,9 +103,9 @@ public class RequestServiceImpl implements RequestService {
         Object requestBody;
         switch (requestDto.requestType()) {
             case ADIÇÃO -> {
-                MovieCreateRequestDto movieCreateRequestDto = objectMapper.treeToValue(requestDto.requestBody(), MovieCreateRequestDto.class);
+                MovieCreateRequestDTO movieCreateRequestDto = objectMapper.treeToValue(requestDto.requestBody(), MovieCreateRequestDTO.class);
 
-                Set<ConstraintViolation<MovieCreateRequestDto>> violations = validator.validate(movieCreateRequestDto);
+                Set<ConstraintViolation<MovieCreateRequestDTO>> violations = validator.validate(movieCreateRequestDto);
 
                 if (!violations.isEmpty()) {
                     throw new DefaultException(
@@ -114,7 +114,7 @@ public class RequestServiceImpl implements RequestService {
                     );
                 }
 
-                requestBody = objectMapper.treeToValue(requestDto.requestBody(), MovieCreateRequestDto.class);
+                requestBody = objectMapper.treeToValue(requestDto.requestBody(), MovieCreateRequestDTO.class);
             }
             case EDIÇÃO -> {
                 Movie movie = movieRepository.findById(requestDto.movieId())
@@ -126,7 +126,7 @@ public class RequestServiceImpl implements RequestService {
 
                 request.setMovie(movie);
 
-                requestBody = objectMapper.treeToValue(requestDto.requestBody(), MovieUpdateRequestDto.class);
+                requestBody = objectMapper.treeToValue(requestDto.requestBody(), MovieUpdateRequestDTO.class);
             }
             default -> throw new IllegalArgumentException("Invalid request type");
         }
@@ -149,13 +149,13 @@ public class RequestServiceImpl implements RequestService {
             case RequestStatus.APROVADO -> {
                 if (request.getType() == RequestType.ADIÇÃO) {
 
-                    MovieCreateRequestDto requestDto = objectMapper.readValue(request.getRequestBody(), MovieCreateRequestDto.class);
+                    MovieCreateRequestDTO requestDto = objectMapper.readValue(request.getRequestBody(), MovieCreateRequestDTO.class);
                     movieService.post(requestDto);
 
                 } else if (request.getType() == RequestType.EDIÇÃO) {
                     try {
 
-                        MovieUpdateRequestDto requestDto = objectMapper.readValue(request.getRequestBody(), MovieUpdateRequestDto.class);
+                        MovieUpdateRequestDTO requestDto = objectMapper.readValue(request.getRequestBody(), MovieUpdateRequestDTO.class);
                         movieService.patch(request.getMovie().getId(), requestDto);
 
                     } catch (IllegalAccessException | IntrospectionException | InvocationTargetException e) {

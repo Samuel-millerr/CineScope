@@ -1,6 +1,6 @@
 package com.project.cinescope.features.request.response;
 
-import com.project.cinescope.features.movie.response.MovieResponseDto;
+import com.project.cinescope.features.movie.response.MovieResponseDTO;
 import com.project.cinescope.features.request.Request;
 import com.project.cinescope.features.request.enums.RequestStatus;
 import com.project.cinescope.features.request.enums.RequestType;
@@ -11,7 +11,7 @@ import java.time.LocalDate;
 public record RequestMovieResponseDto(
         Integer id,
         UserResponseDto user,
-        MovieResponseDto movie,
+        MovieResponseDTO movie,
         RequestType requestType,
         RequestStatus requestStatus,
         String requestBody,
@@ -22,7 +22,7 @@ public record RequestMovieResponseDto(
         return new RequestMovieResponseDto(
                 request.getId(),
                 UserResponseDto.toResponseDto(request.getUser()),
-                request.getMovie() != null? MovieResponseDto.toResponseDto(request.getMovie()) : null,
+                request.getMovie() != null? MovieResponseDTO.toResponseDto(request.getMovie()) : null,
                 request.getType(),
                 request.getStatus(),
                 request.getRequestBody(),

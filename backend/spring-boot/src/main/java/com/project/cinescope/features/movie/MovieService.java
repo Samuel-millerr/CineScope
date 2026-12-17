@@ -1,21 +1,21 @@
 package com.project.cinescope.features.movie;
 
-import com.project.cinescope.features.movie.request.MovieCreateRequestDto;
-import com.project.cinescope.features.movie.request.MovieUpdateRequestDto;
-import com.project.cinescope.features.movie.response.MovieResponseDto;
+import com.project.cinescope.features.movie.request.MovieCreateRequestDTO;
+import com.project.cinescope.features.movie.request.MovieUpdateRequestDTO;
+import com.project.cinescope.features.movie.response.MovieResponseDTO;
 
 import java.beans.IntrospectionException;
 import java.lang.reflect.InvocationTargetException;
 import java.util.List;
 
 public interface MovieService {
-    List<MovieResponseDto> getAll();
+    List<MovieResponseDTO> getAll();
 
-    MovieResponseDto getById(Integer id);
+    MovieResponseDTO getById(Integer id);
 
-    MovieResponseDto post(MovieCreateRequestDto requestDto);
+    MovieResponseDTO post(MovieCreateRequestDTO requestDto);
 
-    MovieResponseDto patch(Integer id, MovieUpdateRequestDto requestDto) throws IllegalAccessException, IntrospectionException, InvocationTargetException;
+    MovieResponseDTO patch(Integer id, MovieUpdateRequestDTO requestDto) throws IllegalAccessException, IntrospectionException, InvocationTargetException;
 
     void delete(Integer id);
 }
