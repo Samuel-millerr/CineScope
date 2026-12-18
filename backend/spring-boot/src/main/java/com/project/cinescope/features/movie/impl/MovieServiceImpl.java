@@ -9,16 +9,10 @@ import com.project.cinescope.features.movie.request.MovieUpdateRequestDTO;
 import com.project.cinescope.features.movie.response.MovieResponseDTO;
 import com.project.cinescope.core.exception.DefaultException;
 import com.project.cinescope.core.utils.message.ErrorEnum;
-import com.project.cinescope.features.movie.rules.RuleIfMovieAlreadyExistsByName;
+import com.project.cinescope.features.movie.rules.RuleIfMovieAlreadyExists;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
-import java.beans.IntrospectionException;
-import java.beans.Introspector;
-import java.beans.PropertyDescriptor;
-import java.lang.reflect.Field;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
 import java.util.List;
 
 @Service
@@ -26,12 +20,12 @@ public class MovieServiceImpl implements MovieService {
 
     private final MovieRepository movieRepository;
     private final MovieMapper movieMapper;
-    private final RuleIfMovieAlreadyExistsByName ruleIfMovieAlreadyExistsByName;
+    private final RuleIfMovieAlreadyExists ruleIfMovieAlreadyExists;
 
-    public MovieServiceImpl(MovieRepository movieRepository, MovieMapper movieMapper, RuleIfMovieAlreadyExistsByName ruleIfMovieAlreadyExistsByName) {
+    public MovieServiceImpl(MovieRepository movieRepository, MovieMapper movieMapper, RuleIfMovieAlreadyExists ruleIfMovieAlreadyExists) {
         this.movieRepository = movieRepository;
         this.movieMapper = movieMapper;
-        this.ruleIfMovieAlreadyExistsByName = ruleIfMovieAlreadyExistsByName;
+        this.ruleIfMovieAlreadyExists = ruleIfMovieAlreadyExists;
     }
 
     @Override
@@ -49,22 +43,22 @@ public class MovieServiceImpl implements MovieService {
     }
 
     @Override
-    public MovieResponseDTO post(MovieCreateRequestDTO requestDto) {
-        String movieTitle = requestDto.title();
+    public MovieResponseDTO post(MovieCreateRequestDTO request) {
+        String movieTitle = request.title();
 
-        ruleIfMovieAlreadyExistsByName.apply(movieTitle);
+        ruleIfMovieAlreadyExists.apply(movieTitle);
 
-        Movie movie = movieMapper.toEntity(requestDto);
+        Movie movie = movieMapper.toEntity(request);
         Movie createdMovie = movieRepository.save(movie);
 
         return movieMapper.toResponse(createdMovie);
     }
 
     @Override
-    public MovieResponseDTO patch(Integer id, MovieUpdateRequestDTO requestDto) {
+    public MovieResponseDTO patch(Integer id, MovieUpdateRequestDTO request) {
         Movie movie = findMovieById(id);
 
-        movieMapper.updateEntity(requestDto, movie);
+        movieMapper.updateEntity(request, movie);
 
         Movie updatedMovie = movieRepository.save(movie);
         return movieMapper.toResponse(updatedMovie);

@@ -34,40 +34,40 @@ public class MovieController {
 
     @GetMapping
     public ResponseEntity<List<MovieResponseDTO>> getAll() {
-        List<MovieResponseDTO> responseDtoList = movieService.getAll();
-        return ResponseEntity.status(HttpStatus.OK).body(responseDtoList);
+        List<MovieResponseDTO> response = movieService.getAll();
+        return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<MovieResponseDTO> getById(
             @PathVariable Integer id
     ) {
-        MovieResponseDTO responseDto = movieService.getById(id);
-        return ResponseEntity.status(HttpStatus.OK).body(responseDto);
+        MovieResponseDTO response = movieService.getById(id);
+        return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
     @PostMapping
     public ResponseEntity<MovieResponseDTO> post(
-            @RequestBody @Valid MovieCreateRequestDTO requestDto
+            @RequestBody @Valid MovieCreateRequestDTO request
     ) {
-        MovieResponseDTO responseDto = movieService.post(requestDto);
+        MovieResponseDTO response = movieService.post(request);
 
         URI uri = ServletUriComponentsBuilder
                 .fromCurrentRequest()
                 .path("/{id}")
-                .buildAndExpand(responseDto.id())
+                .buildAndExpand(response.id())
                 .toUri();
 
-        return ResponseEntity.created(uri).body(responseDto);
+        return ResponseEntity.created(uri).body(response);
     }
 
     @SneakyThrows
     @PatchMapping("/{id}")
     public ResponseEntity<MovieResponseDTO> patch(
             @PathVariable Integer id,
-            @RequestBody @Valid MovieUpdateRequestDTO requestDto
+            @RequestBody @Valid MovieUpdateRequestDTO request
     ) {
-        MovieResponseDTO movieResponseDto = movieService.patch(id, requestDto);
+        MovieResponseDTO movieResponseDto = movieService.patch(id, request);
         return ResponseEntity.status(HttpStatus.OK).body(movieResponseDto);
     }
 
