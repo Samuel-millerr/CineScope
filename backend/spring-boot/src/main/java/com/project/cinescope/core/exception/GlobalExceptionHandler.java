@@ -1,6 +1,8 @@
 package com.project.cinescope.core.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.ConstraintDeclarationException;
+import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Validation;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,7 +21,7 @@ public class GlobalExceptionHandler {
         StandardError error = new StandardError(
                 Instant.now(),
                 HttpStatus.INTERNAL_SERVER_ERROR.value(),
-                "Error not handled by the application",
+                "Unknown error, please contact Cinescope support",
                 request.getRequestURI()
         );
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR.value()).body(error);
@@ -36,6 +38,24 @@ public class GlobalExceptionHandler {
                                 Collectors.toMap(
                                         fieldError -> fieldError.getField(),
                                         fieldError -> fieldError.getDefaultMessage()
+                                )
+                        ),
+                request.getRequestURI()
+        );
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<ValidationError> handleValidationException(ConstraintViolationException e, HttpServletRequest request) {
+        ValidationError error = new ValidationError(
+                Instant.now(),
+                HttpStatus.BAD_REQUEST.value(),
+                "Validation error",
+                e.getConstraintViolations().stream()
+                        .collect(
+                                Collectors.toMap(
+                                        violation -> violation.getPropertyPath().toString(),
+                                        violation -> violation.getMessage()
                                 )
                         ),
                 request.getRequestURI()

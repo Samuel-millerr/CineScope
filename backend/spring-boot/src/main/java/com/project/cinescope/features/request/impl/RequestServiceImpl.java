@@ -18,6 +18,7 @@ import com.project.cinescope.features.user.UserRepository;
 import com.project.cinescope.core.exception.DefaultException;
 import com.project.cinescope.core.utils.message.ErrorEnum;
 import jakarta.validation.ConstraintViolation;
+import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Validator;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -108,10 +109,7 @@ public class RequestServiceImpl implements RequestService {
                 Set<ConstraintViolation<MovieCreateRequestDTO>> violations = validator.validate(movieCreateRequestDto);
 
                 if (!violations.isEmpty()) {
-                    throw new DefaultException(
-                            HttpStatus.CONFLICT,
-                            "Validation failed for request body: " + violations
-                    );
+                    throw new ConstraintViolationException(violations);
                 }
 
                 requestBody = objectMapper.treeToValue(requestDto.requestBody(), MovieCreateRequestDTO.class);
