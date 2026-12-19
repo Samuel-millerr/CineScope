@@ -102,7 +102,7 @@ public class RequestServiceImpl implements RequestService {
 
         Object requestBody;
         switch (requestDto.requestType()) {
-            case ADIÇÃO -> {
+            case ADDITION -> {
                 MovieCreateRequestDTO movieCreateRequestDto = objectMapper.treeToValue(requestDto.requestBody(), MovieCreateRequestDTO.class);
 
                 Set<ConstraintViolation<MovieCreateRequestDTO>> violations = validator.validate(movieCreateRequestDto);
@@ -116,7 +116,7 @@ public class RequestServiceImpl implements RequestService {
 
                 requestBody = objectMapper.treeToValue(requestDto.requestBody(), MovieCreateRequestDTO.class);
             }
-            case EDIÇÃO -> {
+            case EDITION -> {
                 Movie movie = movieRepository.findById(requestDto.movieId())
                         .orElseThrow(() -> new DefaultException(
                                         HttpStatus.NOT_FOUND,
@@ -146,13 +146,13 @@ public class RequestServiceImpl implements RequestService {
         Request request = findRequestById(id);
 
         switch (requestStatus) {
-            case RequestStatus.APROVADO -> {
-                if (request.getType() == RequestType.ADIÇÃO) {
+            case RequestStatus.APPROVED -> {
+                if (request.getType() == RequestType.ADDITION) {
 
                     MovieCreateRequestDTO requestDto = objectMapper.readValue(request.getRequestBody(), MovieCreateRequestDTO.class);
                     movieService.post(requestDto);
 
-                } else if (request.getType() == RequestType.EDIÇÃO) {
+                } else if (request.getType() == RequestType.EDITION) {
                     try {
 
                         MovieUpdateRequestDTO requestDto = objectMapper.readValue(request.getRequestBody(), MovieUpdateRequestDTO.class);
@@ -165,7 +165,7 @@ public class RequestServiceImpl implements RequestService {
 
                 request.setStatus(requestStatus);
             }
-            case RequestStatus.REPROVADO -> {
+            case RequestStatus.REJECTED -> {
                 request.setStatus(requestStatus);
             }
         }

@@ -37,12 +37,14 @@ public class Request {
     private Movie movie;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(nullable = false)
     private RequestType type;
 
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(nullable = false)
-    private RequestStatus status = RequestStatus.PENDENTE;
+    private RequestStatus status = RequestStatus.PENDING;
 
     @Column(nullable = false)
     private LocalDate requestDate = LocalDate.now();

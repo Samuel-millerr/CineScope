@@ -9,7 +9,7 @@ import com.project.cinescope.features.movie.request.MovieUpdateRequestDTO;
 import com.project.cinescope.features.movie.response.MovieResponseDTO;
 import com.project.cinescope.core.exception.DefaultException;
 import com.project.cinescope.core.utils.message.ErrorEnum;
-import com.project.cinescope.features.movie.rules.RuleIfMovieAlreadyExists;
+import com.project.cinescope.features.movie.rules.RuleThrowIfMovieAlreadyExists;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
@@ -20,12 +20,12 @@ public class MovieServiceImpl implements MovieService {
 
     private final MovieRepository movieRepository;
     private final MovieMapper movieMapper;
-    private final RuleIfMovieAlreadyExists ruleIfMovieAlreadyExists;
+    private final RuleThrowIfMovieAlreadyExists ruleThrowIfMovieAlreadyExists;
 
-    public MovieServiceImpl(MovieRepository movieRepository, MovieMapper movieMapper, RuleIfMovieAlreadyExists ruleIfMovieAlreadyExists) {
+    public MovieServiceImpl(MovieRepository movieRepository, MovieMapper movieMapper, RuleThrowIfMovieAlreadyExists ruleThrowIfMovieAlreadyExists) {
         this.movieRepository = movieRepository;
         this.movieMapper = movieMapper;
-        this.ruleIfMovieAlreadyExists = ruleIfMovieAlreadyExists;
+        this.ruleThrowIfMovieAlreadyExists = ruleThrowIfMovieAlreadyExists;
     }
 
     @Override
@@ -46,7 +46,7 @@ public class MovieServiceImpl implements MovieService {
     public MovieResponseDTO post(MovieCreateRequestDTO request) {
         String movieTitle = request.title();
 
-        ruleIfMovieAlreadyExists.apply(movieTitle);
+        ruleThrowIfMovieAlreadyExists.apply(movieTitle);
 
         Movie movie = movieMapper.toEntity(request);
         Movie createdMovie = movieRepository.save(movie);

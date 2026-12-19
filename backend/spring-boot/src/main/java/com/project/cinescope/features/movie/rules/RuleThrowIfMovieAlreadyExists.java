@@ -7,11 +7,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 
 @Component
-public class RuleIfMovieAlreadyExists {
+public class RuleThrowIfMovieAlreadyExists {
 
     private final MovieRepository movieRepository;
 
-    public RuleIfMovieAlreadyExists(MovieRepository movieRepository) {
+    public RuleThrowIfMovieAlreadyExists(MovieRepository movieRepository) {
         this.movieRepository = movieRepository;
     }
 
