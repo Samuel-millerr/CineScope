@@ -54,31 +54,31 @@ public class UserController {
     }
 
     @GetMapping("/me")
-    public ResponseEntity<UserResponseDto> findCurrentUser() {
-        UserResponseDto responseDto = userService.findCurrentUser();
+    public ResponseEntity<UserResponseDto> getCurrentUser() {
+        UserResponseDto responseDto = userService.getCurrentUser();
         return ResponseEntity.status(HttpStatus.OK).body(responseDto);
     }
 
     @GetMapping("/me/requests")
-    public ResponseEntity<List<RequestMovieResponseDTO>> findCurrentUserRequests() {
+    public ResponseEntity<List<RequestMovieResponseDTO>> getCurrentUserRequests() {
         List<RequestMovieResponseDTO> responseDtoList = requestService.getRequestsByCurrentUser();
         return ResponseEntity.status(HttpStatus.OK).body(responseDtoList);
     }
 
     @GetMapping("/me/reviews")
-    public ResponseEntity<List<ReviewResponseDto>> findCurrentUserReviews() {
+    public ResponseEntity<List<ReviewResponseDto>> getCurrentUserReviews() {
         List<ReviewResponseDto> responseDtoList = reviewService.findReviewsByCurrentUser();
         return ResponseEntity.status(HttpStatus.OK).body(responseDtoList);
     }
 
     @GetMapping("/{id}/requests")
-    public ResponseEntity<List<RequestMovieResponseDTO>> findRequestsByUserId(@PathVariable Integer id) {
+    public ResponseEntity<List<RequestMovieResponseDTO>> getRequestsByUserId(@PathVariable Integer id) {
         List<RequestMovieResponseDTO> responseDtoList = requestService.getRequestsByUserId(id);
         return ResponseEntity.status(HttpStatus.OK).body(responseDtoList);
     }
 
     @GetMapping("/{id}/reviews")
-    public ResponseEntity<List<ReviewResponseDto>> findReviewsByUserId(@PathVariable Integer id) {
+    public ResponseEntity<List<ReviewResponseDto>> getReviewsByUserId(@PathVariable Integer id) {
         List<ReviewResponseDto> responseDtoList = reviewService.findReviewsByUserId(id);
         return ResponseEntity.status(HttpStatus.OK).body(responseDtoList);
     }

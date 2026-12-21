@@ -18,6 +18,7 @@ import com.project.cinescope.features.request.request.RequestMovieRequestDTO;
 import com.project.cinescope.features.request.response.RequestMovieResponseDTO;
 import com.project.cinescope.features.user.User;
 import com.project.cinescope.features.user.UserRepository;
+import com.project.cinescope.features.user.UserService;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Validator;
@@ -36,24 +37,20 @@ public class RequestServiceImpl implements RequestService {
     private final RequestRepository requestRepository;
     private final RequestMapper requestMapper;
     private final RequestPayloadMapper requestPayloadMapper;
-    private final UserRepository userRepository;
     private final MovieService movieService;
-    private final AuthenticatedUserService authenticatedUserService;
+    private final UserService userService;
 
     public RequestServiceImpl(
             RequestRepository requestRepository,
             RequestMapper requestMapper,
             RequestPayloadMapper requestPayloadMapper,
-            UserRepository userRepository,
             MovieService movieService,
-            AuthenticatedUserService authenticatedUserService
-    ) {
+            UserService userService) {
         this.requestRepository = requestRepository;
         this.requestMapper = requestMapper;
         this.requestPayloadMapper = requestPayloadMapper;
-        this.userRepository = userRepository;
         this.movieService = movieService;
-        this.authenticatedUserService = authenticatedUserService;
+        this.userService = userService;
     }
 
     @Override
@@ -72,7 +69,7 @@ public class RequestServiceImpl implements RequestService {
 
     @Override
     public List<RequestMovieResponseDTO> getRequestsByCurrentUser() {
-        User user = authenticatedUserService.getCurrentUser();
+        User user = userService.findCurrentUser();
         List<Request> requestList = requestRepository.findByUser(user);
         return requestList.stream()
                 .map(requestMapper::toResponse)
@@ -81,13 +78,7 @@ public class RequestServiceImpl implements RequestService {
 
     @Override
     public List<RequestMovieResponseDTO> getRequestsByUserId(Integer userId) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new DefaultException(
-                                HttpStatus.NOT_FOUND,
-                                ErrorEnum.NOT_FOUND.formatDetailedTemplate("User", "id", userId)
-                        )
-                );
-
+        User user = userService.findUserById(userId);
         List<Request> requestList = requestRepository.findByUser(user);
         return requestList.stream()
                 .map(requestMapper::toResponse)
@@ -96,7 +87,7 @@ public class RequestServiceImpl implements RequestService {
 
     @Override
     public RequestMovieResponseDTO post(RequestMovieRequestDTO request) {
-        User user = authenticatedUserService.getCurrentUser();
+        User user = userService.findCurrentUser();
 
         Request movieRequest = requestMapper.toEntity(request);
         movieRequest.setUser(user);
@@ -150,7 +141,7 @@ public class RequestServiceImpl implements RequestService {
     public void deleteRequestByCurrentUser(Integer id) {
         Request request = findRequestById(id);
 
-        User user = authenticatedUserService.getCurrentUser();
+        User user = userService.findCurrentUser();
 
         if (user != request.getUser()) {
             throw new DefaultException(

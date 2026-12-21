@@ -80,8 +80,6 @@ public class MovieServiceImpl implements MovieService {
                                 ErrorEnum.NOT_FOUND.formatDetailedTemplate("Movie", "id", id)
                         )
                 );
-
-
     }
 
 }

@@ -35,13 +35,8 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserResponseDto getById(Integer id) {
-        return userRepository.findById(id)
-                .map(UserResponseDto::toResponseDto)
-                .orElseThrow(() -> new DefaultException(
-                                HttpStatus.NOT_FOUND,
-                                ErrorEnum.NOT_FOUND.formatDetailedTemplate("User", "id", id)
-                        )
-                );
+        User user = findUserById(id);
+        return UserResponseDto.toResponseDto(user);
     }
 
     @Override
@@ -59,13 +54,8 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UserDetails findByUsername(String username) {
-        return userRepository.findByUsername(username);
-    }
-
-    @Override
-    public UserResponseDto findCurrentUser() {
-        User user = authenticatedUserService.getCurrentUser();
+    public UserResponseDto getCurrentUser() {
+        User user = findCurrentUser();
         return UserResponseDto.toResponseDto(user);
     }
 
@@ -88,5 +78,25 @@ public class UserServiceImpl implements UserService {
         User user = UserRequestRegisterDto.toEntity(registerDto);
         User createdUser = userRepository.save(user);
         return UserResponseDto.toResponseDto(createdUser);
+    }
+
+    @Override
+    public User findUserById(Integer id) {
+        return userRepository.findById(id)
+                .orElseThrow(() -> new DefaultException(
+                                HttpStatus.NOT_FOUND,
+                                ErrorEnum.NOT_FOUND.formatDetailedTemplate("User", "id", id)
+                        )
+                );
+    }
+
+    @Override
+    public User findCurrentUser() {
+        return authenticatedUserService.getCurrentUser();
+    }
+
+    @Override
+    public UserDetails findByUsername(String username) {
+        return userRepository.findByUsername(username);
     }
 }
