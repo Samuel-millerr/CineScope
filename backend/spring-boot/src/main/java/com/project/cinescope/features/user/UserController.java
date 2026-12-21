@@ -3,7 +3,7 @@ package com.project.cinescope.features.user;
 import com.project.cinescope.features.request.RequestService;
 import com.project.cinescope.features.request.response.RequestMovieResponseDTO;
 import com.project.cinescope.features.review.ReviewService;
-import com.project.cinescope.features.review.response.ReviewResponseDto;
+import com.project.cinescope.features.review.response.ReviewResponseDTO;
 import com.project.cinescope.features.user.response.UserResponseDto;
 import com.project.cinescope.core.utils.endpoints.ApiEndpoints;
 import com.project.cinescope.core.health.HealthCheckService;
@@ -66,8 +66,8 @@ public class UserController {
     }
 
     @GetMapping("/me/reviews")
-    public ResponseEntity<List<ReviewResponseDto>> getCurrentUserReviews() {
-        List<ReviewResponseDto> responseDtoList = reviewService.findReviewsByCurrentUser();
+    public ResponseEntity<List<ReviewResponseDTO>> getCurrentUserReviews() {
+        List<ReviewResponseDTO> responseDtoList = reviewService.findReviewsByCurrentUser();
         return ResponseEntity.status(HttpStatus.OK).body(responseDtoList);
     }
 
@@ -78,8 +78,8 @@ public class UserController {
     }
 
     @GetMapping("/{id}/reviews")
-    public ResponseEntity<List<ReviewResponseDto>> getReviewsByUserId(@PathVariable Integer id) {
-        List<ReviewResponseDto> responseDtoList = reviewService.findReviewsByUserId(id);
+    public ResponseEntity<List<ReviewResponseDTO>> getReviewsByUserId(@PathVariable Integer id) {
+        List<ReviewResponseDTO> responseDtoList = reviewService.findReviewsByUserId(id);
         return ResponseEntity.status(HttpStatus.OK).body(responseDtoList);
     }
 

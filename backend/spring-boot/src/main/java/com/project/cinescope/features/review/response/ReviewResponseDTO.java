@@ -6,7 +6,7 @@ import com.project.cinescope.features.user.response.UserResponseDto;
 
 import java.time.LocalDate;
 
-public record ReviewResponseDto(
+public record ReviewResponseDTO(
         Integer id,
         UserResponseDto user,
         MovieResponseDTO movie,
@@ -14,8 +14,9 @@ public record ReviewResponseDto(
         Double reviewRating,
         LocalDate reviewDate
 ) {
-    public static ReviewResponseDto toResponseDto(Review review) {
-        return new ReviewResponseDto(
+    @Deprecated
+    public static ReviewResponseDTO toResponseDto(Review review) {
+        return new ReviewResponseDTO(
                 review.getId(),
                 UserResponseDto.toResponseDto(review.getUser()),
                 MovieResponseDTO.toResponseDto(review.getMovie()),

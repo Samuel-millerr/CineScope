@@ -6,8 +6,8 @@ import com.project.cinescope.features.movie.MovieRepository;
 import com.project.cinescope.features.review.Review;
 import com.project.cinescope.features.review.ReviewRepository;
 import com.project.cinescope.features.review.ReviewService;
-import com.project.cinescope.features.review.request.ReviewRequestDto;
-import com.project.cinescope.features.review.response.ReviewResponseDto;
+import com.project.cinescope.features.review.request.ReviewRequestDTO;
+import com.project.cinescope.features.review.response.ReviewResponseDTO;
 import com.project.cinescope.features.user.User;
 import com.project.cinescope.features.user.UserRepository;
 import com.project.cinescope.core.exception.DefaultException;
@@ -32,30 +32,30 @@ public class ReviewServiceImpl implements ReviewService {
     }
 
     @Override
-    public List<ReviewResponseDto> getAll() {
+    public List<ReviewResponseDTO> getAll() {
         List<Review> reviewList = reviewRepository.findAll();
         return reviewList.stream()
-                .map(ReviewResponseDto::toResponseDto)
+                .map(ReviewResponseDTO::toResponseDto)
                 .toList();
     }
 
     @Override
-    public ReviewResponseDto getById(Integer id) {
+    public ReviewResponseDTO getById(Integer id) {
         Review review = findReviewById(id);
-        return ReviewResponseDto.toResponseDto(review);
+        return ReviewResponseDTO.toResponseDto(review);
     }
 
     @Override
-    public List<ReviewResponseDto> findReviewsByCurrentUser() {
+    public List<ReviewResponseDTO> findReviewsByCurrentUser() {
         User user = authenticatedUserService.getCurrentUser();
         List<Review> reviewList = reviewRepository.findByUser(user);
         return reviewList.stream()
-                .map(ReviewResponseDto::toResponseDto)
+                .map(ReviewResponseDTO::toResponseDto)
                 .toList();
     }
 
     @Override
-    public List<ReviewResponseDto> findReviewsByUserId(Integer userId) {
+    public List<ReviewResponseDTO> findReviewsByUserId(Integer userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new DefaultException(
                                 HttpStatus.NOT_FOUND,
@@ -65,12 +65,12 @@ public class ReviewServiceImpl implements ReviewService {
 
         List<Review> reviewList = reviewRepository.findByUser(user);
         return reviewList.stream()
-                .map(ReviewResponseDto::toResponseDto)
+                .map(ReviewResponseDTO::toResponseDto)
                 .toList();
     }
 
     @Override
-    public ReviewResponseDto post(ReviewRequestDto requestDto) {
+    public ReviewResponseDTO post(ReviewRequestDTO requestDto) {
         User user = authenticatedUserService.getCurrentUser();
 
         Movie movie = movieRepository.findById(requestDto.movieId())
@@ -80,11 +80,11 @@ public class ReviewServiceImpl implements ReviewService {
                         )
                 );
 
-        Review review = ReviewRequestDto.toEntity(requestDto);
+        Review review = ReviewRequestDTO.toEntity(requestDto);
         review.setUser(user);
         review.setMovie(movie);
         Review createdReview = reviewRepository.save(review);
-        return ReviewResponseDto.toResponseDto(createdReview);
+        return ReviewResponseDTO.toResponseDto(createdReview);
     }
 
     @Override

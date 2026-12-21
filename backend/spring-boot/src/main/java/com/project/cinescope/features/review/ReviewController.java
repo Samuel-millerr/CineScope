@@ -1,7 +1,7 @@
 package com.project.cinescope.features.review;
 
-import com.project.cinescope.features.review.request.ReviewRequestDto;
-import com.project.cinescope.features.review.response.ReviewResponseDto;
+import com.project.cinescope.features.review.request.ReviewRequestDTO;
+import com.project.cinescope.features.review.response.ReviewResponseDTO;
 import com.project.cinescope.core.utils.endpoints.ApiEndpoints;
 import com.project.cinescope.core.health.HealthCheckService;
 import com.project.cinescope.core.health.response.HealthCheckResponseDto;
@@ -31,24 +31,24 @@ public class ReviewController {
     }
 
     @GetMapping
-    public ResponseEntity<List<ReviewResponseDto>> getAll() {
-        List<ReviewResponseDto> responseDtoList = reviewService.getAll();
+    public ResponseEntity<List<ReviewResponseDTO>> getAll() {
+        List<ReviewResponseDTO> responseDtoList = reviewService.getAll();
         return ResponseEntity.status(HttpStatus.OK).body(responseDtoList);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ReviewResponseDto> getById(
+    public ResponseEntity<ReviewResponseDTO> getById(
             @PathVariable Integer id
     ) {
-        ReviewResponseDto responseDto = reviewService.getById(id);
+        ReviewResponseDTO responseDto = reviewService.getById(id);
         return ResponseEntity.status(HttpStatus.OK).body(responseDto);
     }
 
     @PostMapping
-    public ResponseEntity<ReviewResponseDto> post(
-            @RequestBody @Valid ReviewRequestDto requestDto
+    public ResponseEntity<ReviewResponseDTO> post(
+            @RequestBody @Valid ReviewRequestDTO requestDto
     ) {
-        ReviewResponseDto responseDto = reviewService.post(requestDto);
+        ReviewResponseDTO responseDto = reviewService.post(requestDto);
 
         URI uri = ServletUriComponentsBuilder
                 .fromCurrentRequest()

@@ -1,20 +1,20 @@
 package com.project.cinescope.features.review;
 
-import com.project.cinescope.features.review.request.ReviewRequestDto;
-import com.project.cinescope.features.review.response.ReviewResponseDto;
+import com.project.cinescope.features.review.request.ReviewRequestDTO;
+import com.project.cinescope.features.review.response.ReviewResponseDTO;
 
 import java.util.List;
 
 public interface ReviewService {
-    List<ReviewResponseDto> getAll();
+    List<ReviewResponseDTO> getAll();
 
-    ReviewResponseDto getById(Integer id);
+    ReviewResponseDTO getById(Integer id);
 
-    List<ReviewResponseDto> findReviewsByCurrentUser();
+    List<ReviewResponseDTO> findReviewsByCurrentUser();
 
-    List<ReviewResponseDto> findReviewsByUserId(Integer userId);
+    List<ReviewResponseDTO> findReviewsByUserId(Integer userId);
 
-    ReviewResponseDto post(ReviewRequestDto requestDto);
+    ReviewResponseDTO post(ReviewRequestDTO requestDto);
 
     void delete(Integer id);
 
