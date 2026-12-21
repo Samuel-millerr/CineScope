@@ -1,9 +1,8 @@
 package com.project.cinescope.core.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.validation.ConstraintDeclarationException;
 import jakarta.validation.ConstraintViolationException;
-import jakarta.validation.Validation;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -11,13 +10,16 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.time.Instant;
-import java.util.Map;
 import java.util.stream.Collectors;
 
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<StandardError> handleException(Exception e, HttpServletRequest request) {
+        log.error("Unhandled exception occurred: {}", e.getMessage(), e);
+
         StandardError error = new StandardError(
                 Instant.now(),
                 HttpStatus.INTERNAL_SERVER_ERROR.value(),

@@ -1,22 +1,23 @@
 package com.project.cinescope.features.request.impl;
 
+import com.project.cinescope.core.exception.DefaultException;
+import com.project.cinescope.core.utils.message.ErrorEnum;
 import com.project.cinescope.features.auth.service.AuthenticatedUserService;
 import com.project.cinescope.features.movie.Movie;
-import com.project.cinescope.features.movie.MovieRepository;
 import com.project.cinescope.features.movie.MovieService;
 import com.project.cinescope.features.movie.request.MovieCreateRequestDTO;
 import com.project.cinescope.features.movie.request.MovieUpdateRequestDTO;
 import com.project.cinescope.features.request.Request;
+import com.project.cinescope.features.request.mapper.RequestMapper;
 import com.project.cinescope.features.request.RequestRepository;
 import com.project.cinescope.features.request.RequestService;
 import com.project.cinescope.features.request.enums.RequestStatus;
 import com.project.cinescope.features.request.enums.RequestType;
-import com.project.cinescope.features.request.request.RequestMovieRequestDto;
-import com.project.cinescope.features.request.response.RequestMovieResponseDto;
+import com.project.cinescope.features.request.mapper.RequestPayloadMapper;
+import com.project.cinescope.features.request.request.RequestMovieRequestDTO;
+import com.project.cinescope.features.request.response.RequestMovieResponseDTO;
 import com.project.cinescope.features.user.User;
 import com.project.cinescope.features.user.UserRepository;
-import com.project.cinescope.core.exception.DefaultException;
-import com.project.cinescope.core.utils.message.ErrorEnum;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Validator;
@@ -33,54 +34,53 @@ import java.util.Set;
 public class RequestServiceImpl implements RequestService {
 
     private final RequestRepository requestRepository;
+    private final RequestMapper requestMapper;
+    private final RequestPayloadMapper requestPayloadMapper;
     private final UserRepository userRepository;
-    private final MovieRepository movieRepository;
     private final MovieService movieService;
     private final AuthenticatedUserService authenticatedUserService;
-    private final ObjectMapper objectMapper;
-    private final Validator validator;
 
-    public RequestServiceImpl(RequestRepository requestRepository,
-                              UserRepository userRepository,
-                              MovieRepository movieRepository,
-                              MovieService movieService,
-                              AuthenticatedUserService authenticatedUserService,
-                              ObjectMapper objectMapper,
-                              Validator validator) {
+    public RequestServiceImpl(
+            RequestRepository requestRepository,
+            RequestMapper requestMapper,
+            RequestPayloadMapper requestPayloadMapper,
+            UserRepository userRepository,
+            MovieService movieService,
+            AuthenticatedUserService authenticatedUserService
+    ) {
         this.requestRepository = requestRepository;
+        this.requestMapper = requestMapper;
+        this.requestPayloadMapper = requestPayloadMapper;
         this.userRepository = userRepository;
-        this.movieRepository = movieRepository;
         this.movieService = movieService;
         this.authenticatedUserService = authenticatedUserService;
-        this.objectMapper = objectMapper;
-        this.validator = validator;
     }
 
     @Override
-    public List<RequestMovieResponseDto> getAll() {
+    public List<RequestMovieResponseDTO> getAll() {
         List<Request> requestList = requestRepository.findAll();
         return requestList.stream()
-                .map(RequestMovieResponseDto::toResponseDto)
+                .map(requestMapper::toResponse)
                 .toList();
     }
 
     @Override
-    public RequestMovieResponseDto getById(Integer id) {
+    public RequestMovieResponseDTO getById(Integer id) {
         Request request = findRequestById(id);
-        return RequestMovieResponseDto.toResponseDto(request);
+        return requestMapper.toResponse(request);
     }
 
     @Override
-    public List<RequestMovieResponseDto> findRequestsByCurrentUser() {
+    public List<RequestMovieResponseDTO> getRequestsByCurrentUser() {
         User user = authenticatedUserService.getCurrentUser();
         List<Request> requestList = requestRepository.findByUser(user);
         return requestList.stream()
-                .map(RequestMovieResponseDto::toResponseDto)
+                .map(requestMapper::toResponse)
                 .toList();
     }
 
     @Override
-    public List<RequestMovieResponseDto> findRequestsByUserId(Integer userId) {
+    public List<RequestMovieResponseDTO> getRequestsByUserId(Integer userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new DefaultException(
                                 HttpStatus.NOT_FOUND,
@@ -90,87 +90,52 @@ public class RequestServiceImpl implements RequestService {
 
         List<Request> requestList = requestRepository.findByUser(user);
         return requestList.stream()
-                .map(RequestMovieResponseDto::toResponseDto)
+                .map(requestMapper::toResponse)
                 .toList();
     }
 
     @Override
-    public RequestMovieResponseDto post(RequestMovieRequestDto requestDto) {
+    public RequestMovieResponseDTO post(RequestMovieRequestDTO request) {
         User user = authenticatedUserService.getCurrentUser();
 
-        Request request = RequestMovieRequestDto.toEntity(requestDto);
-        request.setUser(user);
+        Request movieRequest = requestMapper.toEntity(request);
+        movieRequest.setUser(user);
 
-        Object requestBody;
-        switch (requestDto.requestType()) {
-            case ADDITION -> {
-                MovieCreateRequestDTO movieCreateRequestDto = objectMapper.treeToValue(requestDto.requestBody(), MovieCreateRequestDTO.class);
+        String requestBody = requestPayloadMapper.mapToString(request.requestType(), request.requestBody());
+        movieRequest.setRequestBody(requestBody);
 
-                Set<ConstraintViolation<MovieCreateRequestDTO>> violations = validator.validate(movieCreateRequestDto);
-
-                if (!violations.isEmpty()) {
-                    throw new ConstraintViolationException(violations);
-                }
-
-                requestBody = objectMapper.treeToValue(requestDto.requestBody(), MovieCreateRequestDTO.class);
-            }
-            case EDITION -> {
-                Movie movie = movieRepository.findById(requestDto.movieId())
-                        .orElseThrow(() -> new DefaultException(
-                                        HttpStatus.NOT_FOUND,
-                                        ErrorEnum.NOT_FOUND.formatDetailedTemplate("Movie", "id", requestDto.movieId())
-                                )
-                        );
-
-                request.setMovie(movie);
-
-                requestBody = objectMapper.treeToValue(requestDto.requestBody(), MovieUpdateRequestDTO.class);
-            }
-            default -> throw new IllegalArgumentException("Invalid request type");
-        }
-
-        request.setRequestBody(objectMapper.writeValueAsString(requestBody));
-
-        Request createdRequest = requestRepository.save(request);
-        return RequestMovieResponseDto.toResponseDto(createdRequest);
+        Request createdRequest = requestRepository.save(movieRequest);
+        return requestMapper.toResponse(createdRequest);
     }
 
     @Override
-    public RequestMovieResponseDto updateStatus(
+    public RequestMovieResponseDTO updateStatus(
             Integer id,
             RequestStatus requestStatus
     ) {
 
-        Request request = findRequestById(id);
+        Request movieRequest = findRequestById(id);
 
         switch (requestStatus) {
             case RequestStatus.APPROVED -> {
-                if (request.getType() == RequestType.ADDITION) {
-
-                    MovieCreateRequestDTO requestDto = objectMapper.readValue(request.getRequestBody(), MovieCreateRequestDTO.class);
-                    movieService.post(requestDto);
-
-                } else if (request.getType() == RequestType.EDITION) {
-                    try {
-
-                        MovieUpdateRequestDTO requestDto = objectMapper.readValue(request.getRequestBody(), MovieUpdateRequestDTO.class);
-                        movieService.patch(request.getMovie().getId(), requestDto);
-
-                    } catch (IllegalAccessException | IntrospectionException | InvocationTargetException e) {
-                        System.out.println(e);
-                    }
+                if (movieRequest.getType() == RequestType.ADDITION) {
+                    MovieCreateRequestDTO movieCreateRequestDTO = requestPayloadMapper.mapAddition(movieRequest.getRequestBody());
+                    movieService.post(movieCreateRequestDTO);
+                } else if (movieRequest.getType() == RequestType.EDITION) {
+                    MovieUpdateRequestDTO movieUpdateRequestDTO = requestPayloadMapper.mapEdition(movieRequest.getRequestBody());
+                    movieService.patch(movieRequest.getMovie().getId(), movieUpdateRequestDTO);
                 }
 
-                request.setStatus(requestStatus);
+                movieRequest.setStatus(requestStatus);
             }
             case RequestStatus.REJECTED -> {
-                request.setStatus(requestStatus);
+                movieRequest.setStatus(requestStatus);
             }
         }
 
-        requestRepository.save(request);
+        requestRepository.save(movieRequest);
 
-        return RequestMovieResponseDto.toResponseDto(request);
+        return requestMapper.toResponse(movieRequest);
     }
 
     @Override

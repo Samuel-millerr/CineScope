@@ -8,7 +8,7 @@ import com.project.cinescope.features.user.response.UserResponseDto;
 
 import java.time.LocalDate;
 
-public record RequestMovieResponseDto(
+public record   RequestMovieResponseDTO(
         Integer id,
         UserResponseDto user,
         MovieResponseDTO movie,
@@ -18,8 +18,9 @@ public record RequestMovieResponseDto(
         String comment,
         LocalDate requestDate
 ) {
-    public static RequestMovieResponseDto toResponseDto(Request request) {
-        return new RequestMovieResponseDto(
+    @Deprecated
+    public static RequestMovieResponseDTO toResponseDto(Request request) {
+        return new RequestMovieResponseDTO(
                 request.getId(),
                 UserResponseDto.toResponseDto(request.getUser()),
                 request.getMovie() != null? MovieResponseDTO.toResponseDto(request.getMovie()) : null,

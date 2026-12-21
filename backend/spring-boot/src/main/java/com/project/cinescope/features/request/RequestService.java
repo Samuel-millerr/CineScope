@@ -1,23 +1,23 @@
 package com.project.cinescope.features.request;
 
 import com.project.cinescope.features.request.enums.RequestStatus;
-import com.project.cinescope.features.request.request.RequestMovieRequestDto;
-import com.project.cinescope.features.request.response.RequestMovieResponseDto;
+import com.project.cinescope.features.request.request.RequestMovieRequestDTO;
+import com.project.cinescope.features.request.response.RequestMovieResponseDTO;
 
 import java.util.List;
 
 public interface RequestService {
-    List<RequestMovieResponseDto> getAll();
+    List<RequestMovieResponseDTO> getAll();
 
-    RequestMovieResponseDto getById(Integer id);
+    RequestMovieResponseDTO getById(Integer id);
 
-    List<RequestMovieResponseDto> findRequestsByCurrentUser();
+    List<RequestMovieResponseDTO> getRequestsByCurrentUser();
 
-    List<RequestMovieResponseDto> findRequestsByUserId(Integer userId);
+    List<RequestMovieResponseDTO> getRequestsByUserId(Integer userId);
 
-    RequestMovieResponseDto post(RequestMovieRequestDto requestDto);
+    RequestMovieResponseDTO post(RequestMovieRequestDTO requestDto);
 
-    RequestMovieResponseDto updateStatus(Integer id, RequestStatus requestStatus);
+    RequestMovieResponseDTO updateStatus(Integer id, RequestStatus requestStatus);
 
     void delete(Integer id);
 

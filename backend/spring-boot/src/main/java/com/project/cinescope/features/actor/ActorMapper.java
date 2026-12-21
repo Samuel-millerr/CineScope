@@ -24,6 +24,6 @@ public interface ActorMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "active", ignore = true)
     @Mapping(target = "movies", ignore = true)
-    void updateEntity(ActorRequestDTO requestDTO, @MappingTarget Actor actor);
+    void updateEntity(ActorRequestDTO request, @MappingTarget Actor actor);
 
 }

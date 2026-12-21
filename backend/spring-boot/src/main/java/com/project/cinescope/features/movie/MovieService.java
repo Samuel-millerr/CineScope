@@ -13,9 +13,12 @@ public interface MovieService {
 
     MovieResponseDTO getById(Integer id);
 
-    MovieResponseDTO post(MovieCreateRequestDTO requestDto);
+    MovieResponseDTO post(MovieCreateRequestDTO request);
 
-    MovieResponseDTO patch(Integer id, MovieUpdateRequestDTO requestDto) throws IllegalAccessException, IntrospectionException, InvocationTargetException;
+    MovieResponseDTO patch(Integer id, MovieUpdateRequestDTO request);
 
     void delete(Integer id);
+
+    Movie findMovieById(Integer id);
+
 }

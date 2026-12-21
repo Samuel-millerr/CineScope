@@ -1,7 +1,7 @@
 package com.project.cinescope.features.user;
 
 import com.project.cinescope.features.request.RequestService;
-import com.project.cinescope.features.request.response.RequestMovieResponseDto;
+import com.project.cinescope.features.request.response.RequestMovieResponseDTO;
 import com.project.cinescope.features.review.ReviewService;
 import com.project.cinescope.features.review.response.ReviewResponseDto;
 import com.project.cinescope.features.user.response.UserResponseDto;
@@ -60,8 +60,8 @@ public class UserController {
     }
 
     @GetMapping("/me/requests")
-    public ResponseEntity<List<RequestMovieResponseDto>> findCurrentUserRequests() {
-        List<RequestMovieResponseDto> responseDtoList = requestService.findRequestsByCurrentUser();
+    public ResponseEntity<List<RequestMovieResponseDTO>> findCurrentUserRequests() {
+        List<RequestMovieResponseDTO> responseDtoList = requestService.getRequestsByCurrentUser();
         return ResponseEntity.status(HttpStatus.OK).body(responseDtoList);
     }
 
@@ -72,8 +72,8 @@ public class UserController {
     }
 
     @GetMapping("/{id}/requests")
-    public ResponseEntity<List<RequestMovieResponseDto>> findRequestsByUserId(@PathVariable Integer id) {
-        List<RequestMovieResponseDto> responseDtoList = requestService.findRequestsByUserId(id);
+    public ResponseEntity<List<RequestMovieResponseDTO>> findRequestsByUserId(@PathVariable Integer id) {
+        List<RequestMovieResponseDTO> responseDtoList = requestService.getRequestsByUserId(id);
         return ResponseEntity.status(HttpStatus.OK).body(responseDtoList);
     }
 

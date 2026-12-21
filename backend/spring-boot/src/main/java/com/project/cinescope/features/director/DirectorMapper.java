@@ -24,7 +24,7 @@ public interface DirectorMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "active", ignore = true)
     @Mapping(target = "movies", ignore = true)
-    void updateEntity(DirectorRequestDTO requestDTO, @MappingTarget Director director);
+    void updateEntity(DirectorRequestDTO request, @MappingTarget Director director);
 
 }
 

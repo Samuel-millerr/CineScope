@@ -72,7 +72,8 @@ public class MovieServiceImpl implements MovieService {
         movieRepository.save(movie);
     }
 
-    private Movie findMovieById(Integer id) {
+    @Override
+    public Movie findMovieById(Integer id) {
         return movieRepository.findById(id)
                 .orElseThrow(() -> new DefaultException(
                                 HttpStatus.NOT_FOUND,
