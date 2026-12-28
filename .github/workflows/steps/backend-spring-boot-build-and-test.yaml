@@ -1,0 +1,57 @@
+name: Spring Boot Backend Build and Test
+
+on:
+  workflow_call:
+
+jobs:
+  build-and-test:
+    name: Build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    defaults:
+      run:
+        working-directory: backend/spring-boot
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: 21
+          distribution: temurin
+          cache: maven
+
+      - name: Create CI environment file
+        run: |
+          cat > .env <<EOF
+          DATABASE_HOST=localhost
+          DATABASE_PORT=5432
+          DATABASE_NAME=cinescope
+          DATABASE_USERNAME=postgres
+          DATABASE_PASSWORD=root
+          EOF
+
+      - name: Start PostgreSQL
+        run: |
+          docker compose up -d --wait postgres
+          docker compose logs postgres
+
+      - name: Run tests and build
+        run: ./mvnw --batch-mode verify
+
+      - name: Upload Maven build output
+        uses: actions/upload-artifact@v4
+        with:
+          name: spring-boot-build-output
+          path: backend/spring-boot/target/
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Stop PostgreSQL
+        if: always()
+        run: docker compose down -v
