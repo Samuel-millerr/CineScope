@@ -1,12 +1,11 @@
 package com.project.cinescope.features.request;
 
-import com.project.cinescope.features.auth.service.AuthenticatedUserService;
+import com.project.cinescope.core.health.HealthCheckService;
+import com.project.cinescope.core.health.response.HealthCheckResponseDto;
+import com.project.cinescope.core.utils.endpoints.ApiEndpoints;
 import com.project.cinescope.features.request.enums.RequestStatus;
 import com.project.cinescope.features.request.request.RequestMovieRequestDTO;
 import com.project.cinescope.features.request.response.RequestMovieResponseDTO;
-import com.project.cinescope.core.utils.endpoints.ApiEndpoints;
-import com.project.cinescope.core.health.HealthCheckService;
-import com.project.cinescope.core.health.response.HealthCheckResponseDto;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -22,7 +21,7 @@ public class RequestController {
     private final RequestService requestService;
     private final HealthCheckService healthCheckService;
 
-    public RequestController(RequestService requestService, HealthCheckService healthCheckService, AuthenticatedUserService authenticatedUserService) {
+    public RequestController(RequestService requestService, HealthCheckService healthCheckService) {
         this.requestService = requestService;
         this.healthCheckService = healthCheckService;
     }
@@ -63,8 +62,8 @@ public class RequestController {
 
     @PostMapping("/{id}/approve")
     public ResponseEntity<RequestMovieResponseDTO> approveRequest(
-        @PathVariable Integer id,
-        @RequestParam(required = false, defaultValue = "APPROVED") RequestStatus requestStatus
+            @PathVariable Integer id,
+            @RequestParam(required = false, defaultValue = "APPROVED") RequestStatus requestStatus
     ) {
         return ResponseEntity.status(HttpStatus.OK).body(requestService.updateStatus(id, requestStatus));
     }

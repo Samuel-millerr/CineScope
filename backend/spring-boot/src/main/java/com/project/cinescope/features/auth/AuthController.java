@@ -62,7 +62,7 @@ public class AuthController {
 
     @PostMapping("/register")
     public ResponseEntity<UserResponseDto> register(@RequestBody @Valid UserRequestRegisterDto requestDto) {
-        if (userService.findByUsername(requestDto.username()) != null) {
+        if (userService.findUserDetailsByUsername(requestDto.username()) != null) {
             return ResponseEntity.badRequest().build();
         }
 

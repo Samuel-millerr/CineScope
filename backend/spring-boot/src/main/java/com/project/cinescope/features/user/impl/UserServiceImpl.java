@@ -1,14 +1,15 @@
 package com.project.cinescope.features.user.impl;
 
-import com.project.cinescope.features.auth.service.AuthenticatedUserService;
+import com.project.cinescope.core.exception.DefaultException;
+import com.project.cinescope.core.utils.message.ErrorEnum;
 import com.project.cinescope.features.user.User;
 import com.project.cinescope.features.user.UserRepository;
 import com.project.cinescope.features.user.UserService;
 import com.project.cinescope.features.user.request.UserRequestRegisterDto;
 import com.project.cinescope.features.user.response.UserResponseDto;
-import com.project.cinescope.core.exception.DefaultException;
-import com.project.cinescope.core.utils.message.ErrorEnum;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
@@ -18,11 +19,9 @@ import java.util.List;
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
-    private final AuthenticatedUserService authenticatedUserService;
 
-    public UserServiceImpl(UserRepository userRepository, AuthenticatedUserService authenticatedUserService) {
+    public UserServiceImpl(UserRepository userRepository) {
         this.userRepository = userRepository;
-        this.authenticatedUserService = authenticatedUserService;
     }
 
     @Override
@@ -41,15 +40,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserResponseDto getByUsername(String username) {
-        User user = userRepository.getByUsername(username);
-
-        if (user == null) {
-            throw new DefaultException(
-                    HttpStatus.NOT_FOUND,
-                    ErrorEnum.NOT_FOUND.formatDetailedTemplate("User", "username", username)
-            );
-        }
-
+        User user = findByUsername(username);
         return UserResponseDto.toResponseDto(user);
     }
 
@@ -81,6 +72,13 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public User findCurrentUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        assert authentication != null;
+        return findByUsername(authentication.getName());
+    }
+
+    @Override
     public User findUserById(Integer id) {
         return userRepository.findById(id)
                 .orElseThrow(() -> new DefaultException(
@@ -90,13 +88,16 @@ public class UserServiceImpl implements UserService {
                 );
     }
 
-    @Override
-    public User findCurrentUser() {
-        return authenticatedUserService.getCurrentUser();
+    private User findByUsername(String username) {
+        return userRepository.findByUsername(username)
+                .orElseThrow(() -> new DefaultException(
+                        HttpStatus.NOT_FOUND,
+                        ErrorEnum.NOT_FOUND.formatDetailedTemplate("User", "username", username)
+                ));
     }
 
     @Override
-    public UserDetails findByUsername(String username) {
-        return userRepository.findByUsername(username);
+    public UserDetails findUserDetailsByUsername(String username) {
+        return userRepository.findUserDetailsByUsername(username);
     }
 }

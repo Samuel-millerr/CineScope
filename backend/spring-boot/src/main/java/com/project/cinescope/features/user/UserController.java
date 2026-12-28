@@ -67,7 +67,7 @@ public class UserController {
 
     @GetMapping("/me/reviews")
     public ResponseEntity<List<ReviewResponseDTO>> getCurrentUserReviews() {
-        List<ReviewResponseDTO> responseDtoList = reviewService.findReviewsByCurrentUser();
+        List<ReviewResponseDTO> responseDtoList = reviewService.getReviewsByCurrentUser();
         return ResponseEntity.status(HttpStatus.OK).body(responseDtoList);
     }
 
@@ -79,7 +79,7 @@ public class UserController {
 
     @GetMapping("/{id}/reviews")
     public ResponseEntity<List<ReviewResponseDTO>> getReviewsByUserId(@PathVariable Integer id) {
-        List<ReviewResponseDTO> responseDtoList = reviewService.findReviewsByUserId(id);
+        List<ReviewResponseDTO> responseDtoList = reviewService.getReviewsByUserId(id);
         return ResponseEntity.status(HttpStatus.OK).body(responseDtoList);
     }
 

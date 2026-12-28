@@ -10,9 +10,9 @@ public interface ReviewService {
 
     ReviewResponseDTO getById(Integer id);
 
-    List<ReviewResponseDTO> findReviewsByCurrentUser();
+    List<ReviewResponseDTO> getReviewsByCurrentUser();
 
-    List<ReviewResponseDTO> findReviewsByUserId(Integer userId);
+    List<ReviewResponseDTO> getReviewsByUserId(Integer userId);
 
     ReviewResponseDTO post(ReviewRequestDTO requestDto);
 

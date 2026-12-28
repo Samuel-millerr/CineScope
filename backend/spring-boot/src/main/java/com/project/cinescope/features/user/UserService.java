@@ -18,10 +18,10 @@ public interface UserService {
 
     UserResponseDto post(UserRequestRegisterDto registerDto);
 
-    User findUserById(Integer id);
-
     User findCurrentUser();
 
-    UserDetails findByUsername(String username);
+    User findUserById(Integer id);
+
+    UserDetails findUserDetailsByUsername(String username);
 
 }

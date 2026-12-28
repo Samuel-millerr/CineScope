@@ -2,34 +2,24 @@ package com.project.cinescope.features.request.impl;
 
 import com.project.cinescope.core.exception.DefaultException;
 import com.project.cinescope.core.utils.message.ErrorEnum;
-import com.project.cinescope.features.auth.service.AuthenticatedUserService;
-import com.project.cinescope.features.movie.Movie;
 import com.project.cinescope.features.movie.MovieService;
 import com.project.cinescope.features.movie.request.MovieCreateRequestDTO;
 import com.project.cinescope.features.movie.request.MovieUpdateRequestDTO;
 import com.project.cinescope.features.request.Request;
-import com.project.cinescope.features.request.mapper.RequestMapper;
 import com.project.cinescope.features.request.RequestRepository;
 import com.project.cinescope.features.request.RequestService;
 import com.project.cinescope.features.request.enums.RequestStatus;
 import com.project.cinescope.features.request.enums.RequestType;
+import com.project.cinescope.features.request.mapper.RequestMapper;
 import com.project.cinescope.features.request.mapper.RequestPayloadMapper;
 import com.project.cinescope.features.request.request.RequestMovieRequestDTO;
 import com.project.cinescope.features.request.response.RequestMovieResponseDTO;
 import com.project.cinescope.features.user.User;
-import com.project.cinescope.features.user.UserRepository;
 import com.project.cinescope.features.user.UserService;
-import jakarta.validation.ConstraintViolation;
-import jakarta.validation.ConstraintViolationException;
-import jakarta.validation.Validator;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import tools.jackson.databind.ObjectMapper;
 
-import java.beans.IntrospectionException;
-import java.lang.reflect.InvocationTargetException;
 import java.util.List;
-import java.util.Set;
 
 @Service
 public class RequestServiceImpl implements RequestService {
@@ -70,6 +60,7 @@ public class RequestServiceImpl implements RequestService {
     @Override
     public List<RequestMovieResponseDTO> getRequestsByCurrentUser() {
         User user = userService.findCurrentUser();
+
         List<Request> requestList = requestRepository.findByUser(user);
         return requestList.stream()
                 .map(requestMapper::toResponse)
@@ -79,6 +70,7 @@ public class RequestServiceImpl implements RequestService {
     @Override
     public List<RequestMovieResponseDTO> getRequestsByUserId(Integer userId) {
         User user = userService.findUserById(userId);
+
         List<Request> requestList = requestRepository.findByUser(user);
         return requestList.stream()
                 .map(requestMapper::toResponse)
@@ -87,9 +79,9 @@ public class RequestServiceImpl implements RequestService {
 
     @Override
     public RequestMovieResponseDTO post(RequestMovieRequestDTO request) {
-        User user = userService.findCurrentUser();
-
         Request movieRequest = requestMapper.toEntity(request);
+
+        User user = userService.findCurrentUser();
         movieRequest.setUser(user);
 
         String requestBody = requestPayloadMapper.mapToString(request.requestType(), request.requestBody());
@@ -132,8 +124,8 @@ public class RequestServiceImpl implements RequestService {
     @Override
     public void delete(Integer id) {
         Request request = findRequestById(id);
-
         request.setActive(false);
+
         requestRepository.save(request);
     }
 
@@ -162,4 +154,5 @@ public class RequestServiceImpl implements RequestService {
                         )
                 );
     }
+
 }

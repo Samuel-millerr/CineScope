@@ -1,17 +1,17 @@
 package com.project.cinescope.features.review.impl;
 
-import com.project.cinescope.features.auth.service.AuthenticatedUserService;
+import com.project.cinescope.core.exception.DefaultException;
+import com.project.cinescope.core.utils.message.ErrorEnum;
 import com.project.cinescope.features.movie.Movie;
 import com.project.cinescope.features.movie.MovieRepository;
+import com.project.cinescope.features.movie.MovieService;
 import com.project.cinescope.features.review.Review;
 import com.project.cinescope.features.review.ReviewRepository;
 import com.project.cinescope.features.review.ReviewService;
 import com.project.cinescope.features.review.request.ReviewRequestDTO;
 import com.project.cinescope.features.review.response.ReviewResponseDTO;
 import com.project.cinescope.features.user.User;
-import com.project.cinescope.features.user.UserRepository;
-import com.project.cinescope.core.exception.DefaultException;
-import com.project.cinescope.core.utils.message.ErrorEnum;
+import com.project.cinescope.features.user.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
@@ -19,16 +19,22 @@ import java.util.List;
 
 @Service
 public class ReviewServiceImpl implements ReviewService {
-    private final ReviewRepository reviewRepository;
-    private final UserRepository userRepository;
-    private final MovieRepository movieRepository;
-    private final AuthenticatedUserService authenticatedUserService;
 
-    public ReviewServiceImpl(ReviewRepository reviewRepository, UserRepository userRepository, MovieRepository movieRepository, AuthenticatedUserService authenticatedUserService) {
+    private final ReviewRepository reviewRepository;
+    private final MovieService movieService;
+    private final MovieRepository movieRepository;
+    private final UserService userService;
+
+    public ReviewServiceImpl(
+            ReviewRepository reviewRepository,
+            MovieService movieService,
+            MovieRepository movieRepository,
+            UserService userService
+    ) {
         this.reviewRepository = reviewRepository;
-        this.userRepository = userRepository;
+        this.movieService = movieService;
         this.movieRepository = movieRepository;
-        this.authenticatedUserService = authenticatedUserService;
+        this.userService = userService;
     }
 
     @Override
@@ -46,8 +52,9 @@ public class ReviewServiceImpl implements ReviewService {
     }
 
     @Override
-    public List<ReviewResponseDTO> findReviewsByCurrentUser() {
-        User user = authenticatedUserService.getCurrentUser();
+    public List<ReviewResponseDTO> getReviewsByCurrentUser() {
+        User user = userService.findCurrentUser();
+
         List<Review> reviewList = reviewRepository.findByUser(user);
         return reviewList.stream()
                 .map(ReviewResponseDTO::toResponseDto)
@@ -55,13 +62,8 @@ public class ReviewServiceImpl implements ReviewService {
     }
 
     @Override
-    public List<ReviewResponseDTO> findReviewsByUserId(Integer userId) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new DefaultException(
-                                HttpStatus.NOT_FOUND,
-                                ErrorEnum.NOT_FOUND.formatDetailedTemplate("User", "id", userId)
-                        )
-                );
+    public List<ReviewResponseDTO> getReviewsByUserId(Integer userId) {
+        User user = userService.findUserById(userId);
 
         List<Review> reviewList = reviewRepository.findByUser(user);
         return reviewList.stream()
@@ -71,18 +73,14 @@ public class ReviewServiceImpl implements ReviewService {
 
     @Override
     public ReviewResponseDTO post(ReviewRequestDTO requestDto) {
-        User user = authenticatedUserService.getCurrentUser();
-
-        Movie movie = movieRepository.findById(requestDto.movieId())
-                .orElseThrow(() -> new DefaultException(
-                                HttpStatus.NOT_FOUND,
-                                ErrorEnum.NOT_FOUND.formatDetailedTemplate("Movie", "id", requestDto.movieId())
-                        )
-                );
-
         Review review = ReviewRequestDTO.toEntity(requestDto);
+
+        User user = userService.findCurrentUser();
         review.setUser(user);
+
+        Movie movie = movieService.findMovieById(requestDto.movieId());
         review.setMovie(movie);
+
         Review createdReview = reviewRepository.save(review);
         return ReviewResponseDTO.toResponseDto(createdReview);
     }
@@ -90,8 +88,8 @@ public class ReviewServiceImpl implements ReviewService {
     @Override
     public void delete(Integer id) {
         Review review = findReviewById(id);
-
         review.setActive(false);
+
         reviewRepository.save(review);
     }
 
@@ -99,10 +97,12 @@ public class ReviewServiceImpl implements ReviewService {
     public void deleteReviewByCurrentUser(Integer id) {
         Review review = findReviewById(id);
 
-        User user = authenticatedUserService.getCurrentUser();
+        User user = userService.findCurrentUser();
 
         if (user != review.getUser()) {
-            throw new DefaultException(HttpStatus.FORBIDDEN, "You don't have permission to delete another user's reviews.");
+            throw new DefaultException(
+                    HttpStatus.FORBIDDEN, "You don't have permission to delete another user's reviews."
+            );
         }
 
         review.setActive(false);
@@ -117,4 +117,5 @@ public class ReviewServiceImpl implements ReviewService {
                         )
                 );
     }
+
 }
