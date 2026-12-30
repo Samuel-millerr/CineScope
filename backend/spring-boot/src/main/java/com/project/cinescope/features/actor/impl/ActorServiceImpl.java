@@ -1,7 +1,7 @@
 package com.project.cinescope.features.actor.impl;
 
 import com.project.cinescope.core.exception.DefaultException;
-import com.project.cinescope.core.utils.message.ErrorEnum;
+import com.project.cinescope.core.utils.message.MessageEnum;
 import com.project.cinescope.features.actor.Actor;
 import com.project.cinescope.features.actor.ActorMapper;
 import com.project.cinescope.features.actor.ActorRepository;
@@ -44,7 +44,7 @@ public class ActorServiceImpl implements ActorService {
         if (actorRepository.existsByName(actorName)) {
             throw new DefaultException(
                     HttpStatus.CONFLICT,
-                    ErrorEnum.DUPLICATE.formatDetailedTemplate("Actor", "name", actorName)
+                    MessageEnum.DUPLICATE.formatDetailedTemplate("Actor", "name", actorName)
             );
         }
 
@@ -75,7 +75,7 @@ public class ActorServiceImpl implements ActorService {
         return actorRepository.findById(id)
                 .orElseThrow(() -> new DefaultException(
                                 HttpStatus.NOT_FOUND,
-                                ErrorEnum.NOT_FOUND.formatDetailedTemplate("Actor", "id", id)
+                                MessageEnum.NOT_FOUND.formatDetailedTemplate("Actor", "id", id)
                         )
                 );
     }

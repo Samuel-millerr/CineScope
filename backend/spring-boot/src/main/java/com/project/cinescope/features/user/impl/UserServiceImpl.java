@@ -1,7 +1,7 @@
 package com.project.cinescope.features.user.impl;
 
 import com.project.cinescope.core.exception.DefaultException;
-import com.project.cinescope.core.utils.message.ErrorEnum;
+import com.project.cinescope.core.utils.message.MessageEnum;
 import com.project.cinescope.features.user.User;
 import com.project.cinescope.features.user.UserRepository;
 import com.project.cinescope.features.user.UserService;
@@ -55,14 +55,14 @@ public class UserServiceImpl implements UserService {
         String username = registerDto.username();
         if (userRepository.existsByUsername(username)) {
             throw new DefaultException(HttpStatus.CONFLICT,
-                    ErrorEnum.DUPLICATE.formatDetailedTemplate("User", "username", username)
+                    MessageEnum.DUPLICATE.formatDetailedTemplate("User", "username", username)
             );
         }
 
         String userEmail = registerDto.email();
         if (userRepository.existsByEmail(userEmail)) {
             throw new DefaultException(HttpStatus.CONFLICT,
-                    ErrorEnum.DUPLICATE.formatDetailedTemplate("User", "email", userEmail)
+                    MessageEnum.DUPLICATE.formatDetailedTemplate("User", "email", userEmail)
             );
         }
 
@@ -83,7 +83,7 @@ public class UserServiceImpl implements UserService {
         return userRepository.findById(id)
                 .orElseThrow(() -> new DefaultException(
                                 HttpStatus.NOT_FOUND,
-                                ErrorEnum.NOT_FOUND.formatDetailedTemplate("User", "id", id)
+                                MessageEnum.NOT_FOUND.formatDetailedTemplate("User", "id", id)
                         )
                 );
     }
@@ -92,7 +92,7 @@ public class UserServiceImpl implements UserService {
         return userRepository.findByUsername(username)
                 .orElseThrow(() -> new DefaultException(
                         HttpStatus.NOT_FOUND,
-                        ErrorEnum.NOT_FOUND.formatDetailedTemplate("User", "username", username)
+                        MessageEnum.NOT_FOUND.formatDetailedTemplate("User", "username", username)
                 ));
     }
 

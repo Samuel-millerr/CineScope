@@ -1,11 +1,11 @@
 package com.project.cinescope.features.review.impl;
 
 import com.project.cinescope.core.exception.DefaultException;
-import com.project.cinescope.core.utils.message.ErrorEnum;
+import com.project.cinescope.core.utils.message.MessageEnum;
 import com.project.cinescope.features.movie.Movie;
-import com.project.cinescope.features.movie.MovieRepository;
 import com.project.cinescope.features.movie.MovieService;
 import com.project.cinescope.features.review.Review;
+import com.project.cinescope.features.review.ReviewMapper;
 import com.project.cinescope.features.review.ReviewRepository;
 import com.project.cinescope.features.review.ReviewService;
 import com.project.cinescope.features.review.request.ReviewRequestDTO;
@@ -21,19 +21,19 @@ import java.util.List;
 public class ReviewServiceImpl implements ReviewService {
 
     private final ReviewRepository reviewRepository;
+    private final ReviewMapper reviewMapper;
     private final MovieService movieService;
-    private final MovieRepository movieRepository;
     private final UserService userService;
 
     public ReviewServiceImpl(
             ReviewRepository reviewRepository,
+            ReviewMapper reviewMapper,
             MovieService movieService,
-            MovieRepository movieRepository,
             UserService userService
     ) {
         this.reviewRepository = reviewRepository;
+        this.reviewMapper = reviewMapper;
         this.movieService = movieService;
-        this.movieRepository = movieRepository;
         this.userService = userService;
     }
 
@@ -41,14 +41,14 @@ public class ReviewServiceImpl implements ReviewService {
     public List<ReviewResponseDTO> getAll() {
         List<Review> reviewList = reviewRepository.findAll();
         return reviewList.stream()
-                .map(ReviewResponseDTO::toResponseDto)
+                .map(reviewMapper::toResponse)
                 .toList();
     }
 
     @Override
     public ReviewResponseDTO getById(Integer id) {
         Review review = findReviewById(id);
-        return ReviewResponseDTO.toResponseDto(review);
+        return reviewMapper.toResponse(review);
     }
 
     @Override
@@ -57,7 +57,7 @@ public class ReviewServiceImpl implements ReviewService {
 
         List<Review> reviewList = reviewRepository.findByUser(user);
         return reviewList.stream()
-                .map(ReviewResponseDTO::toResponseDto)
+                .map(reviewMapper::toResponse)
                 .toList();
     }
 
@@ -67,13 +67,13 @@ public class ReviewServiceImpl implements ReviewService {
 
         List<Review> reviewList = reviewRepository.findByUser(user);
         return reviewList.stream()
-                .map(ReviewResponseDTO::toResponseDto)
+                .map(reviewMapper::toResponse)
                 .toList();
     }
 
     @Override
     public ReviewResponseDTO post(ReviewRequestDTO requestDto) {
-        Review review = ReviewRequestDTO.toEntity(requestDto);
+        Review review = reviewMapper.toEntity(requestDto);
 
         User user = userService.findCurrentUser();
         review.setUser(user);
@@ -82,7 +82,7 @@ public class ReviewServiceImpl implements ReviewService {
         review.setMovie(movie);
 
         Review createdReview = reviewRepository.save(review);
-        return ReviewResponseDTO.toResponseDto(createdReview);
+        return reviewMapper.toResponse(createdReview);
     }
 
     @Override
@@ -113,7 +113,7 @@ public class ReviewServiceImpl implements ReviewService {
         return reviewRepository.findById(id)
                 .orElseThrow(() -> new DefaultException(
                                 HttpStatus.NOT_FOUND,
-                                ErrorEnum.NOT_FOUND.formatDetailedTemplate("Review", "id", id)
+                                MessageEnum.NOT_FOUND.formatDetailedTemplate("Review", "id", id)
                         )
                 );
     }

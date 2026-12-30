@@ -7,7 +7,7 @@ import com.project.cinescope.features.director.DirectorService;
 import com.project.cinescope.features.director.request.DirectorRequestDTO;
 import com.project.cinescope.features.director.response.DirectorResponseDTO;
 import com.project.cinescope.core.exception.DefaultException;
-import com.project.cinescope.core.utils.message.ErrorEnum;
+import com.project.cinescope.core.utils.message.MessageEnum;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
@@ -45,7 +45,7 @@ public class DirectorServiceImpl implements DirectorService {
         if (directorRepository.existsByName(directorName)) {
             throw new DefaultException(
                     HttpStatus.CONFLICT,
-                    ErrorEnum.DUPLICATE.formatDetailedTemplate("Director", "name", directorName)
+                    MessageEnum.DUPLICATE.formatDetailedTemplate("Director", "name", directorName)
             );
         }
 
@@ -76,7 +76,7 @@ public class DirectorServiceImpl implements DirectorService {
         return directorRepository.findById(id)
                 .orElseThrow(() -> new DefaultException(
                                 HttpStatus.NOT_FOUND,
-                                ErrorEnum.NOT_FOUND.formatDetailedTemplate("Director", "id", id)
+                                MessageEnum.NOT_FOUND.formatDetailedTemplate("Director", "id", id)
                         )
                 );
     }

@@ -8,7 +8,7 @@ import com.project.cinescope.features.movie.request.MovieCreateRequestDTO;
 import com.project.cinescope.features.movie.request.MovieUpdateRequestDTO;
 import com.project.cinescope.features.movie.response.MovieResponseDTO;
 import com.project.cinescope.core.exception.DefaultException;
-import com.project.cinescope.core.utils.message.ErrorEnum;
+import com.project.cinescope.core.utils.message.MessageEnum;
 import com.project.cinescope.features.movie.rules.RuleThrowIfMovieAlreadyExists;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -77,7 +77,7 @@ public class MovieServiceImpl implements MovieService {
         return movieRepository.findById(id)
                 .orElseThrow(() -> new DefaultException(
                                 HttpStatus.NOT_FOUND,
-                                ErrorEnum.NOT_FOUND.formatDetailedTemplate("Movie", "id", id)
+                                MessageEnum.NOT_FOUND.formatDetailedTemplate("Movie", "id", id)
                         )
                 );
     }

@@ -1,7 +1,7 @@
 package com.project.cinescope.features.request.impl;
 
 import com.project.cinescope.core.exception.DefaultException;
-import com.project.cinescope.core.utils.message.ErrorEnum;
+import com.project.cinescope.core.utils.message.MessageEnum;
 import com.project.cinescope.features.movie.MovieService;
 import com.project.cinescope.features.movie.request.MovieCreateRequestDTO;
 import com.project.cinescope.features.movie.request.MovieUpdateRequestDTO;
@@ -150,7 +150,7 @@ public class RequestServiceImpl implements RequestService {
         return requestRepository.findById(id)
                 .orElseThrow(() -> new DefaultException(
                                 HttpStatus.NOT_FOUND,
-                                ErrorEnum.NOT_FOUND.formatDetailedTemplate("Request", "id", id)
+                                MessageEnum.NOT_FOUND.formatDetailedTemplate("Request", "id", id)
                         )
                 );
     }

@@ -1,6 +1,5 @@
 package com.project.cinescope.features.actor.request;
 
-import com.project.cinescope.core.utils.message.MessageEnum;
 import com.project.cinescope.features.actor.Actor;
 import jakarta.validation.constraints.NotBlank;
 

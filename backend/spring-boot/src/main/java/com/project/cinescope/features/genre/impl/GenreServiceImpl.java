@@ -7,7 +7,7 @@ import com.project.cinescope.features.genre.GenreService;
 import com.project.cinescope.features.genre.request.GenreRequestDTO;
 import com.project.cinescope.features.genre.response.GenreResponseDTO;
 import com.project.cinescope.core.exception.DefaultException;
-import com.project.cinescope.core.utils.message.ErrorEnum;
+import com.project.cinescope.core.utils.message.MessageEnum;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
@@ -45,7 +45,7 @@ public class GenreServiceImpl implements GenreService {
         if (genreRepository.existsByGenre(genreName)) {
             throw new DefaultException(
                     HttpStatus.CONFLICT,
-                    ErrorEnum.DUPLICATE.formatDetailedTemplate("Genre", "genre", genreName)
+                    MessageEnum.DUPLICATE.formatDetailedTemplate("Genre", "genre", genreName)
             );
         }
 
@@ -66,7 +66,7 @@ public class GenreServiceImpl implements GenreService {
         return genreRepository.findById(id)
                 .orElseThrow(() -> new DefaultException(
                                 HttpStatus.NOT_FOUND,
-                                ErrorEnum.NOT_FOUND.formatDetailedTemplate("Genre", "id", id)
+                                MessageEnum.NOT_FOUND.formatDetailedTemplate("Genre", "id", id)
                         )
                 );
     }
