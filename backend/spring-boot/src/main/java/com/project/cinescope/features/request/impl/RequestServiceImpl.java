@@ -88,15 +88,12 @@ public class RequestServiceImpl implements RequestService {
         movieRequest.setRequestBody(requestBody);
 
         Request createdRequest = requestRepository.save(movieRequest);
+
         return requestMapper.toResponse(createdRequest);
     }
 
     @Override
-    public RequestMovieResponseDTO updateStatus(
-            Integer id,
-            RequestStatus requestStatus
-    ) {
-
+    public RequestMovieResponseDTO updateStatus(Integer id, RequestStatus requestStatus) {
         Request movieRequest = findRequestById(id);
 
         switch (requestStatus) {
@@ -124,8 +121,8 @@ public class RequestServiceImpl implements RequestService {
     @Override
     public void delete(Integer id) {
         Request request = findRequestById(id);
-        request.setActive(false);
 
+        request.setActive(false);
         requestRepository.save(request);
     }
 

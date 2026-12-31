@@ -3,11 +3,14 @@ package com.project.cinescope.features.actor;
 import com.project.cinescope.features.actor.impl.ActorServiceImpl;
 import com.project.cinescope.features.actor.request.ActorRequestDTO;
 import com.project.cinescope.features.actor.response.ActorResponseDTO;
+import com.project.cinescope.features.actor.rules.RuleThrowIfActorAlreadyExists;
 import com.project.cinescope.core.exception.DefaultException;
+import com.project.cinescope.core.utils.message.MessageEnum;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.http.HttpStatus;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -28,6 +31,9 @@ class ActorServiceTest {
 
     @Mock
     private ActorMapper actorMapper;
+
+    @Mock
+    private RuleThrowIfActorAlreadyExists ruleThrowIfActorAlreadyExists;
 
     @InjectMocks
     private ActorServiceImpl actorService;
@@ -98,7 +104,7 @@ class ActorServiceTest {
         ActorRequestDTO requestDto = new ActorRequestDTO("Tom Cruise", "photo_cruise.jpg");
         Actor newActor = new Actor(4, "Tom Cruise", "photo_cruise.jpg", true, null);
 
-        when(actorRepository.existsByName("Tom Cruise")).thenReturn(false);
+        doNothing().when(ruleThrowIfActorAlreadyExists).apply("Tom Cruise");
         when(actorMapper.toEntity(requestDto)).thenReturn(newActor);
         when(actorMapper.toResponse(newActor)).thenReturn(new ActorResponseDTO(4, "Tom Cruise", "photo_cruise.jpg"));
         when(actorRepository.save(any(Actor.class))).thenReturn(newActor);
@@ -110,7 +116,7 @@ class ActorServiceTest {
                 .extracting(ActorResponseDTO::id, ActorResponseDTO::name, ActorResponseDTO::photo)
                 .containsExactly(4, "Tom Cruise", "photo_cruise.jpg");
 
-        verify(actorRepository, times(1)).existsByName("Tom Cruise");
+        verify(ruleThrowIfActorAlreadyExists).apply("Tom Cruise");
         verify(actorRepository, times(1)).save(any(Actor.class));
     }
 
@@ -119,13 +125,16 @@ class ActorServiceTest {
     void shouldThrowConflictExceptionWhenTrySaveActorWithActorNameAlreadyExists() {
         ActorRequestDTO requestDto = new ActorRequestDTO("Tom Hanks", "photo.jpg");
 
-        when(actorRepository.existsByName("Tom Hanks")).thenReturn(true);
+        doThrow(new DefaultException(
+                HttpStatus.CONFLICT,
+                MessageEnum.DUPLICATE.formatDetailedTemplate("Actor", "name", "Tom Hanks")
+        )).when(ruleThrowIfActorAlreadyExists).apply("Tom Hanks");
 
         assertThatThrownBy(() -> actorService.post(requestDto))
                 .isInstanceOf(DefaultException.class)
                 .hasMessage("Actor already exists with name: Tom Hanks");
 
-        verify(actorRepository, times(1)).existsByName("Tom Hanks");
+        verify(ruleThrowIfActorAlreadyExists).apply("Tom Hanks");
         verify(actorRepository, never()).save(any(Actor.class));
     }
 

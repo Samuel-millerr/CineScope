@@ -8,6 +8,7 @@ import com.project.cinescope.features.actor.ActorRepository;
 import com.project.cinescope.features.actor.ActorService;
 import com.project.cinescope.features.actor.request.ActorRequestDTO;
 import com.project.cinescope.features.actor.response.ActorResponseDTO;
+import com.project.cinescope.features.actor.rules.RuleThrowIfActorAlreadyExists;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
@@ -18,10 +19,16 @@ public class ActorServiceImpl implements ActorService {
 
     private final ActorRepository actorRepository;
     private final ActorMapper actorMapper;
+    private final RuleThrowIfActorAlreadyExists ruleThrowIfActorAlreadyExists;
 
-    public ActorServiceImpl(ActorRepository actorRepository, ActorMapper actorMapper) {
+    public ActorServiceImpl(
+            ActorRepository actorRepository,
+            ActorMapper actorMapper,
+            RuleThrowIfActorAlreadyExists ruleThrowIfActorAlreadyExists
+    ) {
         this.actorRepository = actorRepository;
         this.actorMapper = actorMapper;
+        this.ruleThrowIfActorAlreadyExists = ruleThrowIfActorAlreadyExists;
     }
 
     @Override
@@ -40,16 +47,12 @@ public class ActorServiceImpl implements ActorService {
 
     @Override
     public ActorResponseDTO post(ActorRequestDTO request) {
-        String actorName = request.name();
-        if (actorRepository.existsByName(actorName)) {
-            throw new DefaultException(
-                    HttpStatus.CONFLICT,
-                    MessageEnum.DUPLICATE.formatDetailedTemplate("Actor", "name", actorName)
-            );
-        }
+        ruleThrowIfActorAlreadyExists.apply(request.name());
 
         Actor actor = actorMapper.toEntity(request);
+
         Actor createdActor = actorRepository.save(actor);
+
         return actorMapper.toResponse(createdActor);
     }
 
@@ -58,8 +61,8 @@ public class ActorServiceImpl implements ActorService {
         Actor actor = findActorById(id);
 
         actorMapper.updateEntity(request, actor);
-
         Actor updateActor = actorRepository.save(actor);
+
         return actorMapper.toResponse(updateActor);
     }
 

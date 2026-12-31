@@ -44,11 +44,10 @@ public class MovieServiceImpl implements MovieService {
 
     @Override
     public MovieResponseDTO post(MovieCreateRequestDTO request) {
-        String movieTitle = request.title();
-
-        ruleThrowIfMovieAlreadyExists.apply(movieTitle);
+        ruleThrowIfMovieAlreadyExists.apply(request.title());
 
         Movie movie = movieMapper.toEntity(request);
+
         Movie createdMovie = movieRepository.save(movie);
 
         return movieMapper.toResponse(createdMovie);
@@ -59,8 +58,8 @@ public class MovieServiceImpl implements MovieService {
         Movie movie = findMovieById(id);
 
         movieMapper.updateEntity(request, movie);
-
         Movie updatedMovie = movieRepository.save(movie);
+
         return movieMapper.toResponse(updatedMovie);
     }
 

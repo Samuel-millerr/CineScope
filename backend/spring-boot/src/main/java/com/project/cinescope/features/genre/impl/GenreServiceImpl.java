@@ -1,5 +1,6 @@
 package com.project.cinescope.features.genre.impl;
 
+import com.project.cinescope.features.director.rules.RuleThrowIfDirectorAlreadyExists;
 import com.project.cinescope.features.genre.Genre;
 import com.project.cinescope.features.genre.GenreMapper;
 import com.project.cinescope.features.genre.GenreRepository;
@@ -8,6 +9,7 @@ import com.project.cinescope.features.genre.request.GenreRequestDTO;
 import com.project.cinescope.features.genre.response.GenreResponseDTO;
 import com.project.cinescope.core.exception.DefaultException;
 import com.project.cinescope.core.utils.message.MessageEnum;
+import com.project.cinescope.features.genre.rules.RuleThrowIfGenreAlreadyExists;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
@@ -18,10 +20,16 @@ public class GenreServiceImpl implements GenreService {
 
     private final GenreRepository genreRepository;
     private final GenreMapper genreMapper;
+    private final RuleThrowIfGenreAlreadyExists ruleThrowIfGenreAlreadyExists;
 
-    public GenreServiceImpl(GenreRepository genreRepository, GenreMapper genreMapper) {
+    public GenreServiceImpl(
+            GenreRepository genreRepository,
+            GenreMapper genreMapper,
+            RuleThrowIfGenreAlreadyExists ruleThrowIfGenreAlreadyExists
+    ) {
         this.genreRepository = genreRepository;
         this.genreMapper = genreMapper;
+        this.ruleThrowIfGenreAlreadyExists = ruleThrowIfGenreAlreadyExists;
     }
 
     @Override
@@ -40,17 +48,12 @@ public class GenreServiceImpl implements GenreService {
 
     @Override
     public GenreResponseDTO post(GenreRequestDTO request) {
-        String genreName = request.genre();
-
-        if (genreRepository.existsByGenre(genreName)) {
-            throw new DefaultException(
-                    HttpStatus.CONFLICT,
-                    MessageEnum.DUPLICATE.formatDetailedTemplate("Genre", "genre", genreName)
-            );
-        }
+        ruleThrowIfGenreAlreadyExists.apply(request.genre());
 
         Genre genre = genreMapper.toEntity(request);
+
         Genre createdGenre = genreRepository.save(genre);
+
         return genreMapper.toResponse(createdGenre);
     }
 

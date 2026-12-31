@@ -12,11 +12,9 @@ permissions:
 
 jobs:
   build-and-test:
-    name: Build and test backend
     uses: ./.github/workflows/backend-spring-boot-build-and-test.yaml
 
   sonar-analysis:
-    name: Analyze backend with SonarQube
     needs: build-and-test
     uses: ./.github/workflows/backend-spring-boot-sonar-analysis.yaml
     secrets: inherit

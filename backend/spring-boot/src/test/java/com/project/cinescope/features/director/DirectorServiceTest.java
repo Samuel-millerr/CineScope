@@ -1,9 +1,12 @@
 package com.project.cinescope.features.director;
 
 import com.project.cinescope.core.exception.DefaultException;
+import com.project.cinescope.core.utils.message.MessageEnum;
 import com.project.cinescope.features.director.impl.DirectorServiceImpl;
 import com.project.cinescope.features.director.request.DirectorRequestDTO;
 import com.project.cinescope.features.director.response.DirectorResponseDTO;
+import com.project.cinescope.features.director.rules.RuleThrowIfDirectorAlreadyExists;
+import org.springframework.http.HttpStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -30,6 +33,9 @@ public class DirectorServiceTest {
 
     @Mock
     private DirectorMapper directorMapper;
+
+    @Mock
+    private RuleThrowIfDirectorAlreadyExists ruleThrowIfDirectorAlreadyExists;
 
     @InjectMocks
     private DirectorServiceImpl directorService;
@@ -100,7 +106,7 @@ public class DirectorServiceTest {
         DirectorRequestDTO requestDto = new DirectorRequestDTO("James Cameron");
         Director newDirector = new Director(4, "James Cameron", true, null);
 
-        when(directorRepository.existsByName("James Cameron")).thenReturn(false);
+        doNothing().when(ruleThrowIfDirectorAlreadyExists).apply("James Cameron");
         when(directorMapper.toEntity(requestDto)).thenReturn(newDirector);
         when(directorMapper.toResponse(newDirector)).thenReturn(new DirectorResponseDTO(4, "James Cameron"));
         when(directorRepository.save(any(Director.class))).thenReturn(newDirector);
@@ -112,7 +118,7 @@ public class DirectorServiceTest {
                 .extracting(DirectorResponseDTO::id, DirectorResponseDTO::name)
                 .containsExactly(4, "James Cameron");
 
-        verify(directorRepository, times(1)).existsByName("James Cameron");
+        verify(ruleThrowIfDirectorAlreadyExists).apply("James Cameron");
         verify(directorRepository, times(1)).save(any(Director.class));
     }
 
@@ -121,13 +127,16 @@ public class DirectorServiceTest {
     void shouldThrowConflictExceptionWhenTrySaveDirectorWithDirectorNameAlreadyExists() {
         DirectorRequestDTO requestDto = new DirectorRequestDTO("Steven Spielberg");
 
-        when(directorRepository.existsByName("Steven Spielberg")).thenReturn(true);
+        doThrow(new DefaultException(
+                HttpStatus.CONFLICT,
+                MessageEnum.DUPLICATE.formatDetailedTemplate("Director", "name", "Steven Spielberg")
+        )).when(ruleThrowIfDirectorAlreadyExists).apply("Steven Spielberg");
 
         assertThatThrownBy(() -> directorService.post(requestDto))
                 .isInstanceOf(DefaultException.class)
                 .hasMessage("Director already exists with name: Steven Spielberg");
 
-        verify(directorRepository, times(1)).existsByName("Steven Spielberg");
+        verify(ruleThrowIfDirectorAlreadyExists).apply("Steven Spielberg");
         verify(directorRepository, never()).save(any(Director.class));
     }
 

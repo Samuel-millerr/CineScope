@@ -1,13 +1,14 @@
 package com.project.cinescope.features.director.impl;
 
+import com.project.cinescope.core.exception.DefaultException;
+import com.project.cinescope.core.utils.message.MessageEnum;
 import com.project.cinescope.features.director.Director;
 import com.project.cinescope.features.director.DirectorMapper;
 import com.project.cinescope.features.director.DirectorRepository;
 import com.project.cinescope.features.director.DirectorService;
 import com.project.cinescope.features.director.request.DirectorRequestDTO;
 import com.project.cinescope.features.director.response.DirectorResponseDTO;
-import com.project.cinescope.core.exception.DefaultException;
-import com.project.cinescope.core.utils.message.MessageEnum;
+import com.project.cinescope.features.director.rules.RuleThrowIfDirectorAlreadyExists;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
@@ -18,10 +19,16 @@ public class DirectorServiceImpl implements DirectorService {
 
     private final DirectorRepository directorRepository;
     private final DirectorMapper directorMapper;
+    private final RuleThrowIfDirectorAlreadyExists ruleThrowIfDirectorAlreadyExists;
 
-    public DirectorServiceImpl(DirectorRepository directorRepository, DirectorMapper directorMapper) {
+    public DirectorServiceImpl(
+            DirectorRepository directorRepository,
+            DirectorMapper directorMapper,
+            RuleThrowIfDirectorAlreadyExists ruleThrowIfDirectorAlreadyExists
+    ) {
         this.directorRepository = directorRepository;
         this.directorMapper = directorMapper;
+        this.ruleThrowIfDirectorAlreadyExists = ruleThrowIfDirectorAlreadyExists;
     }
 
     @Override
@@ -40,17 +47,12 @@ public class DirectorServiceImpl implements DirectorService {
 
     @Override
     public DirectorResponseDTO post(DirectorRequestDTO request) {
-        String directorName = request.name();
-
-        if (directorRepository.existsByName(directorName)) {
-            throw new DefaultException(
-                    HttpStatus.CONFLICT,
-                    MessageEnum.DUPLICATE.formatDetailedTemplate("Director", "name", directorName)
-            );
-        }
+        ruleThrowIfDirectorAlreadyExists.apply(request.name());
 
         Director director = directorMapper.toEntity(request);
+
         Director createdDirector = directorRepository.save(director);
+
         return directorMapper.toResponse(createdDirector);
     }
 
@@ -59,8 +61,8 @@ public class DirectorServiceImpl implements DirectorService {
         Director director = findDirectorById(id);
 
         directorMapper.updateEntity(request, director);
-
         Director updateActor = directorRepository.save(director);
+
         return directorMapper.toResponse(updateActor);
     }
 
@@ -80,4 +82,5 @@ public class DirectorServiceImpl implements DirectorService {
                         )
                 );
     }
+
 }

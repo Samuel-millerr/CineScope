@@ -1,9 +1,12 @@
 package com.project.cinescope.features.genre;
 
 import com.project.cinescope.core.exception.DefaultException;
+import com.project.cinescope.core.utils.message.MessageEnum;
 import com.project.cinescope.features.genre.impl.GenreServiceImpl;
 import com.project.cinescope.features.genre.request.GenreRequestDTO;
 import com.project.cinescope.features.genre.response.GenreResponseDTO;
+import com.project.cinescope.features.genre.rules.RuleThrowIfGenreAlreadyExists;
+import org.springframework.http.HttpStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -30,6 +33,9 @@ public class GenreServiceTest {
 
     @Mock
     private GenreMapper genreMapper;
+
+    @Mock
+    private RuleThrowIfGenreAlreadyExists ruleThrowIfGenreAlreadyExists;
 
     @InjectMocks
     private GenreServiceImpl genreService;
@@ -100,7 +106,7 @@ public class GenreServiceTest {
         GenreRequestDTO requestDto = new GenreRequestDTO("Sci-Fi");
         Genre newGenre = new Genre(4, "Sci-Fi", true, null);
 
-        when(genreRepository.existsByGenre("Sci-Fi")).thenReturn(false);
+        doNothing().when(ruleThrowIfGenreAlreadyExists).apply("Sci-Fi");
         when(genreMapper.toEntity(requestDto)).thenReturn(newGenre);
         when(genreMapper.toResponse(newGenre)).thenReturn(new GenreResponseDTO(4, "Sci-Fi"));
         when(genreRepository.save(any(Genre.class))).thenReturn(newGenre);
@@ -112,7 +118,7 @@ public class GenreServiceTest {
                 .extracting(GenreResponseDTO::id, GenreResponseDTO::genre)
                 .containsExactly(4, "Sci-Fi");
 
-        verify(genreRepository, times(1)).existsByGenre("Sci-Fi");
+        verify(ruleThrowIfGenreAlreadyExists).apply("Sci-Fi");
         verify(genreRepository, times(1)).save(any(Genre.class));
     }
 
@@ -121,13 +127,16 @@ public class GenreServiceTest {
     void shouldThrowConflictExceptionWhenTrySaveGenreWithGenreNameAlreadyExists() {
         GenreRequestDTO requestDto = new GenreRequestDTO("Action");
 
-        when(genreRepository.existsByGenre("Action")).thenReturn(true);
+        doThrow(new DefaultException(
+                HttpStatus.CONFLICT,
+                MessageEnum.DUPLICATE.formatDetailedTemplate("Genre", "genre", "Action")
+        )).when(ruleThrowIfGenreAlreadyExists).apply("Action");
 
         assertThatThrownBy(() -> genreService.post(requestDto))
                 .isInstanceOf(DefaultException.class)
                 .hasMessage("Genre already exists with genre: Action");
 
-        verify(genreRepository, times(1)).existsByGenre("Action");
+        verify(ruleThrowIfGenreAlreadyExists).apply("Action");
         verify(genreRepository, never()).save(any(Genre.class));
     }
 

@@ -82,14 +82,15 @@ public class ReviewServiceImpl implements ReviewService {
         review.setMovie(movie);
 
         Review createdReview = reviewRepository.save(review);
+
         return reviewMapper.toResponse(createdReview);
     }
 
     @Override
     public void delete(Integer id) {
         Review review = findReviewById(id);
-        review.setActive(false);
 
+        review.setActive(false);
         reviewRepository.save(review);
     }
 
@@ -101,7 +102,8 @@ public class ReviewServiceImpl implements ReviewService {
 
         if (user != review.getUser()) {
             throw new DefaultException(
-                    HttpStatus.FORBIDDEN, "You don't have permission to delete another user's reviews."
+                    HttpStatus.FORBIDDEN,
+                    "You don't have permission to delete another user's reviews."
             );
         }
 
